@@ -13,6 +13,9 @@ Route::get('/new-page', [NewPageController::class, 'index'])->name('new-page');
 
 Route::get('/home', [HomeController::class, 'index']);
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/cart', fn () => Inertia::render('frontend/cart/Cart'))->name('cart.index');
+Route::get('/account/wishlist', fn () => Inertia::render('frontend/account/Wishlist'))->name('wishlist.index');
+Route::get('/about', fn () => Inertia::render('frontend/about/OurStory'))->name('about');
 
 
 Route::get('/dashboard', function () {

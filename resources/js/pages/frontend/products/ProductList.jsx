@@ -4,6 +4,7 @@ import Breadcrumb from '@/components/common/Breadcrumb';
 import ProductCard from '@/components/frontend/ProductCard';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 import useCart from '@/hooks/useCart';
+import useWishlist from '@/hooks/useWishlist';
 
 const products = [
     {
@@ -81,6 +82,7 @@ export default function ProductList() {
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState('featured');
     const { addItem } = useCart();
+    const { toggle: toggleWishlist, contains: isWishlisted } = useWishlist();
 
     const visibleProducts = useMemo(() => {
         const normalizedSearch = search.trim().toLowerCase();
@@ -161,7 +163,13 @@ export default function ProductList() {
                 {visibleProducts.length > 0 ? (
                     <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                         {visibleProducts.map((product) => (
-                            <ProductCard key={product.id} product={product} onAdd={addItem} />
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                                onAdd={addItem}
+                                onToggleWishlist={toggleWishlist}
+                                isWishlisted={isWishlisted(product.id)}
+                            />
                         ))}
                     </div>
                 ) : (

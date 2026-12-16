@@ -1,6 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide-react';
 import Logo from '@/components/common/Logo';
+import useCart from '@/hooks/useCart';
+import useWishlist from '@/hooks/useWishlist';
 
 const links = [
     ['Home', '/'],
@@ -11,6 +13,9 @@ const links = [
 ];
 
 export default function Navbar() {
+    const { count: cartCount } = useCart();
+    const { count: wishlistCount } = useWishlist();
+
     return (
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 lg:px-8">
             <button type="button" aria-label="Open menu" className="lg:hidden"><Menu size={23} /></button>
@@ -28,8 +33,22 @@ export default function Navbar() {
                     <span className="sm:hidden">Join</span>
                     <span className="hidden sm:inline">Create account</span>
                 </Link>
-                <Link href="/account/wishlist" aria-label="Wishlist"><Heart size={20} /></Link>
-                <Link href="/cart" aria-label="Shopping bag"><ShoppingBag size={21} /></Link>
+                <Link href="/account/wishlist" aria-label="Wishlist" className="relative p-1 transition hover:text-[#B58A51]">
+                    <Heart size={20} />
+                    {wishlistCount > 0 && (
+                        <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#A47C45] px-1 text-[10px] font-bold text-white">
+                            {wishlistCount}
+                        </span>
+                    )}
+                </Link>
+                <Link href="/cart" aria-label="Shopping bag" className="relative p-1 transition hover:text-[#B58A51]">
+                    <ShoppingBag size={21} />
+                    {cartCount > 0 && (
+                        <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#254C38] px-1 text-[10px] font-bold text-white">
+                            {cartCount}
+                        </span>
+                    )}
+                </Link>
             </div>
         </div>
     );

@@ -1,7 +1,7 @@
-import { ShoppingBag, Star } from 'lucide-react';
+import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { formatCurrency } from '@/utils/currency';
 
-export default function ProductCard({ product, onAdd }) {
+export default function ProductCard({ product, onAdd, onToggleWishlist, isWishlisted = false }) {
     if (!product) return null;
 
     return (
@@ -13,6 +13,17 @@ export default function ProductCard({ product, onAdd }) {
                     <div className="h-full w-full" role="img" aria-label={`${product.name} image unavailable`} />
                 )}
                 {product.tag && <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-[#254C38] shadow-sm">{product.tag}</span>}
+                {onToggleWishlist && (
+                    <button
+                        type="button"
+                        onClick={() => onToggleWishlist(product)}
+                        aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                        aria-pressed={isWishlisted}
+                        className={`absolute right-3 top-3 rounded-full p-2 shadow-sm transition ${isWishlisted ? 'bg-[#254C38] text-white' : 'bg-white/95 text-[#254C38] hover:bg-[#EAECDD]'}`}
+                    >
+                        <Heart size={15} fill={isWishlisted ? 'currentColor' : 'none'} />
+                    </button>
+                )}
             </div>
             <div className="p-3 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B7847]">{product.category}</p>
