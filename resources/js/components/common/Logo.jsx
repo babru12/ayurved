@@ -2,9 +2,12 @@ import { Link } from '@inertiajs/react';
 
 export default function Logo({ className = '' }) {
     return (
-        <Link href="/" className={`inline-flex flex-col text-2xl font-bold tracking-tight text-[#254C38] ${className}`}>
-            <span>Ayur<span className="font-light text-[#B58A51]">Veda.</span></span>
-            <span className="text-[9px] font-normal tracking-[4px] text-[#8B8B78]">NATURE'S WISDOM</span>
+        <Link href="/" aria-label="Tijo City 45 home" className={`inline-flex shrink-0 items-center gap-2 ${className}`}>
+            <img src="/logo/logo3.webp" alt="" className="h-21 w-21 object-contain md:h-22 md:w-22" />
+            <span className="flex flex-col leading-tight">
+                <span className="text-sm font-semibold tracking-wide text-current">Tijo City 45</span>
+                <span className="mt-1 text-[8px] tracking-[0.12em] text-current/70">AYURVEDA · HEALTH · HAPPINESS</span>
+            </span>
         </Link>
     );
 }

@@ -1,11 +1,8 @@
 
 import { useEffect, useState } from "react";
 import {
-    Search,
     ShoppingBag,
     Heart,
-    UserRound,
-    Menu,
     ArrowRight,
     ChevronLeft,
     ChevronRight,
@@ -15,6 +12,7 @@ import {
     Star,
     MoveRight,
 } from "lucide-react";
+import FrontendLayout from "@/layouts/frontend/FrontendLayout";
 
 const categories = [
     {
@@ -133,55 +131,8 @@ export default function Home() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FAF9F4] text-[#243B2D]">
-
-            {/* Announcement Bar */}
-            <div className="bg-[#254C38] px-4 py-2 text-center text-xs tracking-wider text-white">
-                FREE SHIPPING ON ORDERS ABOVE ₹499
-            </div>
-
-            {/* Header */}
-            <header className="sticky top-0 z-50 border-b border-[#E8E5D9] bg-[#FAF9F4]/95 backdrop-blur-md">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-
-                    <button className="lg:hidden">
-                        <Menu size={23} />
-                    </button>
-
-                    <a href="/" className="text-2xl font-bold tracking-tight text-[#254C38]">
-                        Ayur<span className="font-light text-[#B58A51]">Veda.</span>
-                        <span className="block text-[9px] font-normal tracking-[4px] text-[#8B8B78]">
-                            NATURE'S WISDOM
-                        </span>
-                    </a>
-
-                    <nav className="hidden items-center gap-8 text-sm font-medium lg:flex">
-                        <a href="/" className="text-[#254C38]">Home</a>
-                        <a href="/products" className="transition hover:text-[#B58A51]">Shop All</a>
-                        <a href="/categories" className="transition hover:text-[#B58A51]">Categories</a>
-                        <a href="/about" className="transition hover:text-[#B58A51]">Our Story</a>
-                        <a href="/contact" className="transition hover:text-[#B58A51]">Contact</a>
-                    </nav>
-
-                    <div className="flex items-center gap-4">
-                        <button className="hidden sm:block">
-                            <Search size={20} />
-                        </button>
-                        <button className="hidden sm:block">
-                            <UserRound size={20} />
-                        </button>
-                        <button className="relative">
-                            <Heart size={20} />
-                        </button>
-                        <button className="relative">
-                            <ShoppingBag size={21} />
-                            <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#B58A51] text-[10px] text-white">
-                                0
-                            </span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+        <FrontendLayout>
+            <main>
 
             {/* Hero Section */}
             <section className="relative isolate min-h-[680px] overflow-hidden bg-[#EAECDD] font-lato md:min-h-[640px]">
@@ -238,7 +189,7 @@ export default function Home() {
                             type="button"
                             onClick={showPreviousSlide}
                             aria-label="Previous banner slide"
-                                className="rounded-full bg-white p-2.5 text-[#254C38] shadow transition hover:bg-[#EAECDD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                            className="rounded-full bg-white p-2.5 text-[#254C38] shadow transition hover:bg-[#EAECDD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         >
                             <ChevronLeft size={18} />
                         </button>
@@ -246,7 +197,7 @@ export default function Home() {
                             type="button"
                             onClick={showNextSlide}
                             aria-label="Next banner slide"
-                                className="rounded-full bg-white p-2.5 text-[#254C38] shadow transition hover:bg-[#EAECDD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                            className="rounded-full bg-white p-2.5 text-[#254C38] shadow transition hover:bg-[#EAECDD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         >
                             <ChevronRight size={18} />
                         </button>
@@ -466,52 +417,7 @@ export default function Home() {
                 </form>
             </section>
 
-            {/* Footer */}
-            <footer className="bg-[#192E22] px-5 py-12 text-white lg:px-8">
-                <div className="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 md:grid-cols-4">
-                    <div>
-                        <h2 className="text-2xl font-bold">
-                            Ayur<span className="font-light text-[#D4B77F]">Veda.</span>
-                        </h2>
-                        <p className="mt-4 max-w-xs text-sm leading-7 text-white/60">
-                            Bringing the inspiration of traditional Ayurveda
-                            into modern everyday living.
-                        </p>
-                    </div>
-
-                    <div>
-                        <h3 className="mb-5 font-semibold">Quick Links</h3>
-                        {["Home", "Shop All", "Categories", "About Us"].map((item) => (
-                            <a key={item} href="#" className="mb-3 block text-sm text-white/60 hover:text-white">
-                                {item}
-                            </a>
-                        ))}
-                    </div>
-
-                    <div>
-                        <h3 className="mb-5 font-semibold">Customer Care</h3>
-                        {["Contact Us", "Shipping Policy", "Return Policy", "Privacy Policy"].map((item) => (
-                            <a key={item} href="#" className="mb-3 block text-sm text-white/60 hover:text-white">
-                                {item}
-                            </a>
-                        ))}
-                    </div>
-
-                    <div>
-                        <h3 className="mb-5 font-semibold">Get in Touch</h3>
-                        <p className="text-sm leading-7 text-white/60">
-                            Email: support@example.com
-                            <br />
-                            Phone: +91 00000 00000
-                        </p>
-                    </div>
-                </div>
-
-                <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-6 text-center text-xs text-white/50">
-                    © {new Date().getFullYear()} AyurVeda. All rights reserved.
-                </div>
-            </footer>
-
-        </div>
+            </main>
+        </FrontendLayout>
     );
 }

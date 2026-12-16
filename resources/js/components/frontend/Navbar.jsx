@@ -12,9 +12,9 @@ const links = [
 
 export default function Navbar() {
     return (
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 lg:px-8">
             <button type="button" aria-label="Open menu" className="lg:hidden"><Menu size={23} /></button>
-            <Logo />
+            <Logo className="text-[#254C38]" />
             <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-medium lg:flex">
                 {links.map(([label, href]) => <Link key={label} href={href} className="transition hover:text-[#B58A51]">{label}</Link>)}
             </nav>
