@@ -6,78 +6,7 @@ import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 import useCart from '@/hooks/useCart';
 import useWishlist from '@/hooks/useWishlist';
 
-const products = [
-    {
-        id: 1,
-        name: 'Amla Herbal Juice',
-        subtitle: 'A refreshing daily wellness ritual',
-        category: 'Daily Nutrition',
-        price: 399,
-        oldPrice: 499,
-        rating: '4.8',
-        image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800&q=85',
-        tag: 'BESTSELLER',
-    },
-    {
-        id: 2,
-        name: 'Pure Herbal Hair Oil',
-        subtitle: 'Traditional care for your hair',
-        category: 'Hair Care',
-        price: 299,
-        oldPrice: 399,
-        rating: '4.7',
-        image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=800&q=85',
-        tag: 'POPULAR',
-    },
-    {
-        id: 3,
-        name: 'Turmeric Herbal Powder',
-        subtitle: 'A versatile botanical essential',
-        category: 'Herbal Wellness',
-        price: 249,
-        oldPrice: 299,
-        rating: '4.9',
-        image: '/herobanner/haldi.png',
-        tag: 'NATURAL',
-    },
-    {
-        id: 4,
-        name: 'Herbal Skin Cream',
-        subtitle: 'Gentle care for your daily routine',
-        category: 'Skin Care',
-        price: 349,
-        oldPrice: 449,
-        rating: '4.8',
-        image: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=800&q=85',
-        tag: 'NEW',
-    },
-    {
-        id: 5,
-        name: 'Amla Zing Blast',
-        subtitle: 'Amla and herbs in a convenient blend',
-        category: 'Daily Nutrition',
-        price: 299,
-        oldPrice: 349,
-        rating: '4.9',
-        image: '/herobanner/amlazing.png',
-        tag: 'FAN FAVORITE',
-    },
-    {
-        id: 6,
-        name: 'Haldi Chandan Soap',
-        subtitle: 'A gentle turmeric and sandalwood ritual',
-        category: 'Skin Care',
-        price: 149,
-        oldPrice: 199,
-        rating: '4.8',
-        image: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=800&q=85',
-        tag: 'BOTANICAL',
-    },
-];
-
-const categories = ['All Products', 'Hair Care', 'Skin Care', 'Herbal Wellness', 'Daily Nutrition'];
-
-export default function ProductList() {
+export default function ProductList({ products = [], categories = ['All Products'] }) {
     const [activeCategory, setActiveCategory] = useState('All Products');
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState('featured');
@@ -97,7 +26,7 @@ export default function ProductList() {
         if (sort === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
 
         return result;
-    }, [activeCategory, search, sort]);
+    }, [products, activeCategory, search, sort]);
 
     return (
         <FrontendLayout>

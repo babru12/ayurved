@@ -13,68 +13,8 @@ import {
     MoveRight,
 } from "lucide-react";
 import FrontendLayout from "@/layouts/frontend/FrontendLayout";
-
-const categories = [
-    {
-        name: "Hair Care",
-        desc: "Nourish naturally",
-        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600",
-    },
-    {
-        name: "Skin Care",
-        desc: "Nature's beauty secrets",
-        image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=600",
-    },
-    {
-        name: "Herbal Wellness",
-        desc: "Wellness from herbs",
-        image: "https://images.unsplash.com/photo-1615485500704-8e990f9900f5?w=600",
-    },
-    {
-        name: "Daily Nutrition",
-        desc: "Feel good every day",
-        image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=600",
-    },
-];
-
-const products = [
-    {
-        name: "Amla Herbal Juice",
-        subtitle: "Natural herbal wellness",
-        price: 399,
-        oldPrice: 499,
-        rating: "4.8",
-        image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
-        tag: "BESTSELLER",
-    },
-    {
-        name: "Pure Herbal Hair Oil",
-        subtitle: "Traditional herbal care",
-        price: 299,
-        oldPrice: 399,
-        rating: "4.7",
-        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600",
-        tag: "POPULAR",
-    },
-    {
-        name: "Turmeric Herbal Powder",
-        subtitle: "Pure botanical ingredients",
-        price: 249,
-        oldPrice: 299,
-        rating: "4.9",
-        image: "https://images.unsplash.com/photo-1615485500704-8e990f9900f5?w=600",
-        tag: "NATURAL",
-    },
-    {
-        name: "Herbal Skin Cream",
-        subtitle: "Everyday skincare",
-        price: 349,
-        oldPrice: 449,
-        rating: "4.8",
-        image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=600",
-        tag: "NEW",
-    },
-];
+import useCart from "@/hooks/useCart";
+import useWishlist from "@/hooks/useWishlist";
 
 const heroSlides = [
     {
@@ -97,7 +37,9 @@ const heroSlides = [
     },
 ];
 
-export default function Home() {
+export default function Home({ categories = [], bestSellers: products = [] }) {
+    const { addItem } = useCart();
+    const { toggle: toggleWishlist, contains: isWishlisted } = useWishlist();
     const [activeSlide, setActiveSlide] = useState(0);
     const [isCarouselPaused, setIsCarouselPaused] = useState(false);
     const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -331,8 +273,13 @@ export default function Home() {
                                     <span className="absolute left-3 top-3 rounded-full bg-[#254C38] px-3 py-1 text-[9px] font-semibold tracking-wider text-white">
                                         {product.tag}
                                     </span>
-                                    <button className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-sm">
-                                        <Heart size={16} />
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleWishlist(product)}
+                                        aria-label={`Toggle ${product.name} in wishlist`}
+                                        className={`absolute right-3 top-3 rounded-full p-2 shadow-sm transition ${isWishlisted(product.id) ? "bg-[#254C38] text-white" : "bg-white text-[#254C38]"}`}
+                                    >
+                                        <Heart size={16} fill={isWishlisted(product.id) ? "currentColor" : "none"} />
                                     </button>
                                 </div>
 
@@ -354,7 +301,11 @@ export default function Home() {
                                         </span>
                                     </div>
 
-                                    <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#254C38] py-2.5 text-xs font-semibold text-[#254C38] transition hover:bg-[#254C38] hover:text-white">
+                                    <button
+                                        type="button"
+                                        onClick={() => addItem(product)}
+                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#254C38] py-2.5 text-xs font-semibold text-[#254C38] transition hover:bg-[#254C38] hover:text-white"
+                                    >
                                         <ShoppingBag size={15} /> Add to Cart
                                     </button>
                                 </div>

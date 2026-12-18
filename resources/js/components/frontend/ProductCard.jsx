@@ -28,7 +28,14 @@ export default function ProductCard({ product, onAdd, onToggleWishlist, isWishli
             <div className="p-3 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B7847]">{product.category}</p>
                 {product.rating && <p className="mt-2 flex items-center gap-1 text-xs text-[#B58A51]"><Star size={12} fill="currentColor" />{product.rating}</p>}
-                <h2 className="mt-1 font-semibold leading-snug text-[#254C38]">{product.name}</h2>
+                <h2 className="mt-1 font-semibold leading-snug text-[#254C38]">
+                    {product.name}
+                    {product.netQuantity && (
+                        <span className="ml-1.5 text-xs font-normal text-[#697467]">
+                            ({product.netQuantity} {product.unit})
+                        </span>
+                    )}
+                </h2>
                 <p className="mt-1 hidden min-h-10 text-xs leading-5 text-gray-500 sm:block">{product.subtitle}</p>
                 <div className="mt-3 flex items-center gap-2">
                     <span className="font-bold text-[#243B2D]">{formatCurrency(product.price)}</span>

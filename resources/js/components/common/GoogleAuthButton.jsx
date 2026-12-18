@@ -1,7 +1,7 @@
 export default function GoogleAuthButton({ label = 'Continue with Google' }) {
     return (
-        <button
-            type="button"
+        <a
+            href={route('auth.google')}
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#E4E5DF] bg-white px-4 py-3 text-sm font-semibold text-[#30352F] transition hover:border-[#C9CEC4] hover:bg-[#FAFAF8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254C38]"
         >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5">
@@ -11,6 +11,6 @@ export default function GoogleAuthButton({ label = 'Continue with Google' }) {
                 <path fill="#EA4335" d="M12 4.73c1.77 0 3.35.61 4.6 1.81l3.44-3.44C17.95 1.13 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4 3.05c.95-2.84 3.6-4.95 6.73-4.95Z" />
             </svg>
             {label}
-        </button>
+        </a>
     );
 }
