@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,9 +18,8 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
-        return Inertia::render('Profile/Edit', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
-            'status' => session('status'),
+        return Inertia::render('frontend/account/Profile', [
+            'user' => $request->user()->only('id', 'name', 'email', 'avatar', 'created_at'),
         ]);
     }
 
@@ -29,15 +28,33 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $validated = $request->validated();
+        $avatar = $validated['avatar'] ?? null;
+        unset($validated['avatar']);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user = $request->user();
+        $oldAvatar = $user->avatar;
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        if ($avatar) {
+            $storedPath = $avatar->store('profile-photos', 'public');
+            $user->avatar = '/storage/'.ltrim($storedPath, '/');
+        }
 
-        return Redirect::route('profile.edit');
+        $user->save();
+
+        if ($avatar && $oldAvatar) {
+            $oldAvatarPath = parse_url($oldAvatar, PHP_URL_PATH) ?: $oldAvatar;
+            if (str_starts_with($oldAvatarPath, '/storage/profile-photos/')) {
+                Storage::disk('public')->delete(substr($oldAvatarPath, strlen('/storage/')));
+            }
+        }
+
+        return Redirect::route('account.profile')->with('success', 'Profile updated.');
     }
 
     /**

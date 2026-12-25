@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Services\CartService;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,17 +28,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, CartService $cartService): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
+        $cartService->addPendingItem($request, $request->user());
 
-        $defaultRoute = $request->user()?->isAdmin()
-            ? route('admin.dashboard', absolute: false)
-            : route('home', absolute: false);
-
-        return redirect()->intended($defaultRoute);
+        return redirect()->route('home');
     }
 
     /**

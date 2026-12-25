@@ -39,14 +39,34 @@ class HomeController extends Controller
                 'oldPrice' => $product->compare_at_price ? (float) $product->compare_at_price : null,
                 'netQuantity' => $product->net_quantity ? (float) $product->net_quantity : null,
                 'unit' => $product->unit,
+                'stock' => (int) $product->stock,
                 'tag' => $product->tag,
-                'image' => $product->image,
-                'images' => $product->images->pluck('path')->all(),
+                'image' => $this->imageUrl($product->image),
+                'images' => $product->images->map(fn ($image) => $this->imageUrl($image->path))->all(),
             ]);
 
         return Inertia::render('frontend/home/Home', [
             'categories' => $categories,
             'bestSellers' => $products,
         ]);
+    }
+
+    private function imageUrl(?string $path): ?string
+    {
+        if (! filled($path)) {
+            return null;
+        }
+
+        $host = parse_url($path, PHP_URL_HOST);
+        $urlPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return $path;
+        }
+
+        if (str_starts_with($urlPath, '/storage/')) {
+            return $urlPath;
+        }
+
+        return $host ? $path : '/storage/'.ltrim($urlPath, '/');
     }
 }

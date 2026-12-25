@@ -38,6 +38,7 @@ class CategoryController extends Controller
                 'oldPrice' => $product->compare_at_price ? (float) $product->compare_at_price : null,
                 'netQuantity' => $product->net_quantity ? (float) $product->net_quantity : null,
                 'unit' => $product->unit,
+                'stock' => (int) $product->stock,
                 'tag' => $product->tag,
                 'image' => $product->image,
                 'images' => $product->images->pluck('path')->all(),

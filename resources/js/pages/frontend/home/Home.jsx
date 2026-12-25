@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "@inertiajs/react";
 import {
     ShoppingBag,
     Heart,
@@ -13,6 +14,7 @@ import {
     MoveRight,
 } from "lucide-react";
 import FrontendLayout from "@/layouts/frontend/FrontendLayout";
+import CartQuantityControl from "@/components/frontend/CartQuantityControl";
 import useCart from "@/hooks/useCart";
 import useWishlist from "@/hooks/useWishlist";
 
@@ -38,7 +40,7 @@ const heroSlides = [
 ];
 
 export default function Home({ categories = [], bestSellers: products = [] }) {
-    const { addItem } = useCart();
+    const { addItem, quantityFor, setProductQuantity } = useCart();
     const { toggle: toggleWishlist, contains: isWishlisted } = useWishlist();
     const [activeSlide, setActiveSlide] = useState(0);
     const [isCarouselPaused, setIsCarouselPaused] = useState(false);
@@ -265,11 +267,13 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                         {products.map((product) => (
                             <div key={product.name} className="group overflow-hidden rounded-2xl bg-white">
                                 <div className="relative overflow-hidden bg-[#F6F5EF]">
-                                    <img
-                                        src={product.image}
-                                        alt={product.name}
-                                        className="h-48 w-full object-cover transition duration-500 group-hover:scale-105 md:h-72"
-                                    />
+                                    <Link href={route('products.show', product.slug)} className="block">
+                                        <img
+                                            src={product.image}
+                                            alt={product.name}
+                                            className="h-48 w-full object-cover transition duration-500 group-hover:scale-105 md:h-72"
+                                        />
+                                    </Link>
                                     <span className="absolute left-3 top-3 rounded-full bg-[#254C38] px-3 py-1 text-[9px] font-semibold tracking-wider text-white">
                                         {product.tag}
                                     </span>
@@ -285,7 +289,7 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                                         </div>
 
                                         <h3 className="font-semibold text-[#254C38]">
-                                            {product.name}
+                                            <Link href={route('products.show', product.slug)} className="hover:underline">{product.name}</Link>
                                         </h3>
                                         <p className="mt-1 text-xs text-gray-500">{product.subtitle}</p>
 
@@ -296,9 +300,14 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                                             </span>
                                         </div>
 
-                                    <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#254C38] py-2.5 text-xs font-semibold text-[#254C38] transition hover:bg-[#254C38] hover:text-white">
-                                        <ShoppingBag size={15} /> Add to Cart
-                                    </button>
+                                    <CartQuantityControl
+                                        productName={product.name}
+                                        quantity={quantityFor(product.id)}
+                                        stock={product.stock}
+                                        onAdd={() => addItem(product)}
+                                        onChange={(nextQuantity) => setProductQuantity(product.id, nextQuantity)}
+                                        className="rounded-full"
+                                    />
                                 </div>
                             </div>
                         ))}

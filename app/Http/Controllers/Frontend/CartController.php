@@ -3,9 +3,102 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\CartItem;
+use App\Models\Product;
+use App\Services\CartService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CartController extends Controller
 {
-    //
+    public function index(Request $request, CartService $cartService): Response
+    {
+        $cartService->addPendingItem($request, $request->user());
+
+        return Inertia::render('frontend/cart/Cart');
+    }
+
+    public function store(Request $request, CartService $cartService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'quantity' => ['nullable', 'integer', 'between:1,99'],
+        ]);
+        $quantity = (int) ($validated['quantity'] ?? 1);
+        $product = Product::query()->where('is_active', true)->find($validated['product_id']);
+
+        if (! $product) {
+            return back()->with('error', 'That product is no longer available.');
+        }
+        if ((int) $product->stock < 1) {
+            return back()->with('error', 'This product is currently out of stock.');
+        }
+
+        if (! $request->user()) {
+            $request->session()->put('pending_cart_add', [
+                'product_id' => $product->id,
+                'quantity' => $quantity,
+            ]);
+            $referer = $request->headers->get('referer');
+            $refererHost = $referer ? parse_url($referer, PHP_URL_HOST) : null;
+            $refererPath = $referer ? (parse_url($referer, PHP_URL_PATH) ?: '/') : '/';
+            if (! $referer || $refererHost !== $request->getHost() || in_array($refererPath, ['/login', '/register', '/cart'], true)) {
+                $refererPath = route('products.index', absolute: false);
+            }
+            $refererQuery = $referer ? parse_url($referer, PHP_URL_QUERY) : null;
+            $request->session()->put('url.intended', $refererPath.($refererQuery ? '?'.$refererQuery : ''));
+
+            return redirect()->route('login');
+        }
+
+        if (! $cartService->add($request->user(), $product, $quantity)) {
+            return back()->with('error', 'This product is currently out of stock.');
+        }
+
+        return back()->with('success', 'Product added to your cart.');
+    }
+
+    public function update(Request $request, CartItem $cartItem): RedirectResponse
+    {
+        $this->authorizeCartItem($request, $cartItem);
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'between:0,99'],
+        ]);
+
+        $cartItem->load('product');
+        if ((int) $validated['quantity'] > (int) $cartItem->product->stock
+            && (int) $validated['quantity'] > $cartItem->quantity) {
+            return back()->with('error', 'The requested quantity is greater than the available stock.');
+        }
+
+        if ((int) $validated['quantity'] === 0) {
+            $cartItem->delete();
+        } else {
+            $cartItem->update(['quantity' => (int) $validated['quantity']]);
+        }
+
+        return back();
+    }
+
+    public function destroy(Request $request, CartItem $cartItem): RedirectResponse
+    {
+        $this->authorizeCartItem($request, $cartItem);
+        $cartItem->delete();
+
+        return back();
+    }
+
+    public function clear(Request $request): RedirectResponse
+    {
+        $request->user()->cart?->items()->delete();
+
+        return back();
+    }
+
+    private function authorizeCartItem(Request $request, CartItem $cartItem): void
+    {
+        abort_unless($cartItem->cart()->where('user_id', $request->user()->id)->exists(), 404);
+    }
 }

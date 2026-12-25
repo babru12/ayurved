@@ -37,8 +37,9 @@ export default function Cart() {
     };
 
     const handleMoveToWishlist = (item) => {
-        if (!inWishlist(item.id)) {
-            toggleWishlist(item);
+        const product = { ...item, id: item.product_id };
+        if (!inWishlist(product.id)) {
+            toggleWishlist(product);
         }
         removeItem(item.id);
     };

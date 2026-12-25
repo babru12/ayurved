@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, Heart, ShoppingBag, Star, Trash2 } from 'lucide-react';
-import Breadcrumb from '@/components/common/Breadcrumb';
-import FrontendLayout from '@/layouts/frontend/FrontendLayout';
+import AccountLayout from '@/layouts/frontend/AccountLayout';
 import useCart from '@/hooks/useCart';
 import useWishlist from '@/hooks/useWishlist';
 import { formatCurrency } from '@/utils/currency';
@@ -21,47 +20,21 @@ export default function Wishlist() {
     };
 
     return (
-        <FrontendLayout>
+        <AccountLayout active="wishlist" title="Your wishlist" description="Keep the Ayurvedic essentials you love close at hand.">
             <Head title="Wishlist" />
 
-            <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
-                <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Wishlist' }]} />
-
-                <div className="mt-8 flex flex-col justify-between gap-6 border-b border-[#E8E5D9] pb-8 md:flex-row md:items-end">
-                    <div>
-                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#A47C45]">
-                            Saved rituals
-                        </p>
-                        <h1 className="font-lora text-4xl font-medium tracking-tight text-[#254C38] md:text-5xl">
-                            Your wishlist
-                        </h1>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-[#697467] md:text-base">
-                            Keep track of the herbal essentials you love and move them to your bag whenever you are ready.
-                        </p>
-                    </div>
-
-                    {items.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-4 text-sm">
-                            <span className="text-[#697467]">
-                                {count} {count === 1 ? 'saved item' : 'saved items'}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={handleMoveAllToCart}
-                                className="inline-flex items-center gap-2 rounded-full bg-[#254C38] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#193827]"
-                            >
+            <div className="min-h-[40vh]">
+                {items.length > 0 && (
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E8E5D9] bg-white p-4">
+                        <span className="text-sm text-[#697467]">{count} {count === 1 ? 'saved item' : 'saved items'}</span>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <button type="button" onClick={handleMoveAllToCart} className="inline-flex items-center gap-2 rounded-full bg-[#254C38] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#193827]">
                                 <ShoppingBag size={14} /> Move all to bag
                             </button>
-                            <button
-                                type="button"
-                                onClick={clearWishlist}
-                                className="font-semibold text-[#254C38] underline underline-offset-4 transition hover:text-[#A47C45]"
-                            >
-                                Clear all
-                            </button>
+                            <button type="button" onClick={clearWishlist} className="text-xs font-semibold text-[#254C38] underline underline-offset-4 transition hover:text-[#A47C45]">Clear all</button>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
 
                 {items.length === 0 ? (
                     <div className="my-14 rounded-2xl border border-dashed border-[#D8D8C9] bg-white px-6 py-16 text-center">
@@ -165,7 +138,7 @@ export default function Wishlist() {
                         ))}
                     </div>
                 )}
-            </main>
-        </FrontendLayout>
+            </div>
+        </AccountLayout>
     );
 }

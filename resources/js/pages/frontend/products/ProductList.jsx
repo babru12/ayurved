@@ -10,7 +10,7 @@ export default function ProductList({ products = [], categories = ['All Products
     const [activeCategory, setActiveCategory] = useState('All Products');
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState('featured');
-    const { addItem } = useCart();
+    const { addItem, quantityFor, setProductQuantity } = useCart();
     const { toggle: toggleWishlist, contains: isWishlisted } = useWishlist();
 
     const visibleProducts = useMemo(() => {
@@ -96,6 +96,8 @@ export default function ProductList({ products = [], categories = ['All Products
                                 key={product.id}
                                 product={product}
                                 onAdd={addItem}
+                                quantity={quantityFor(product.id)}
+                                onQuantityChange={setProductQuantity}
                                 onToggleWishlist={toggleWishlist}
                                 isWishlisted={isWishlisted(product.id)}
                             />

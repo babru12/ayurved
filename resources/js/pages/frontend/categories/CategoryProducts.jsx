@@ -9,7 +9,7 @@ import useWishlist from '@/hooks/useWishlist';
 
 export default function CategoryProducts({ categories: categoryCards = [], products = [] }) {
     const [selectedCategory, setSelectedCategory] = useState('All');
-    const { addItem } = useCart();
+    const { addItem, quantityFor, setProductQuantity } = useCart();
     const { toggle: toggleWishlist, contains: isWishlisted } = useWishlist();
 
     const filteredProducts = selectedCategory === 'All'
@@ -94,6 +94,8 @@ export default function CategoryProducts({ categories: categoryCards = [], produ
                                 key={product.id}
                                 product={product}
                                 onAdd={addItem}
+                                quantity={quantityFor(product.id)}
+                                onQuantityChange={setProductQuantity}
                                 onToggleWishlist={toggleWishlist}
                                 isWishlisted={isWishlisted(product.id)}
                             />

@@ -29,7 +29,8 @@ class ProductController extends Controller
                 ->orWhere('batch_number', 'like', "%{$search}%")))
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
             ->latest()
-            ->get();
+            ->get()
+            ->each(fn (Product $product) => $product->image = $this->imageUrl($product->image));
 
         return Inertia::render('admin/products/ProductList', [
             'products' => $products,
@@ -62,6 +63,8 @@ class ProductController extends Controller
     public function edit(Product $product): Response
     {
         $product->load('images');
+        $product->image = $this->imageUrl($product->image);
+        $product->images->each(fn (ProductImage $image) => $image->path = $this->imageUrl($image->path));
 
         return Inertia::render('admin/products/ProductEdit', [
             'product' => $product,
@@ -173,13 +176,20 @@ class ProductController extends Controller
             }
         }
 
+        $product->images()->get()->each(function (ProductImage $image): void {
+            $normalizedPath = $this->imageUrl($image->path);
+            if ($normalizedPath !== $image->path) {
+                $image->update(['path' => $normalizedPath]);
+            }
+        });
+
         $nextOrder = (int) $product->images()->max('sort_order') + 1;
         $createdByKey = [];
 
         foreach ($request->file('uploaded_images', []) as $index => $file) {
             $storedPath = $file->store('products', 'public');
             $createdByKey["file:{$index}"] = $product->images()->create([
-                'path' => Storage::url($storedPath),
+                'path' => '/storage/'.ltrim($storedPath, '/'),
                 'is_primary' => false,
                 'sort_order' => $nextOrder++,
             ]);
@@ -199,9 +209,14 @@ class ProductController extends Controller
 
         $allImages = $product->images()->get();
         if ($allImages->isEmpty()) {
+            if (! empty($removedIds)) {
+                $product->update(['image' => null]);
+                return;
+            }
+
             if (filled($product->image)) {
                 $product->images()->create([
-                    'path' => $product->image,
+                    'path' => $this->imageUrl($product->image),
                     'is_primary' => true,
                     'sort_order' => 0,
                 ]);
@@ -230,14 +245,46 @@ class ProductController extends Controller
 
     private function deleteLocalFile(?string $path): void
     {
-        if (! $path || ! str_starts_with($path, '/storage/')) {
+        if (! $path) {
             return;
         }
 
-        $relative = substr($path, strlen('/storage/'));
+        $host = parse_url($path, PHP_URL_HOST);
+        $urlPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return;
+        }
+        if (! str_starts_with($urlPath, '/storage/')) {
+            return;
+        }
+
+        $relative = substr($urlPath, strlen('/storage/'));
         if (Storage::disk('public')->exists($relative)) {
             Storage::disk('public')->delete($relative);
         }
+    }
+
+    private function imageUrl(?string $path): ?string
+    {
+        if (! filled($path)) {
+            return null;
+        }
+
+        $host = parse_url($path, PHP_URL_HOST);
+        $urlPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return $path;
+        }
+
+        if (str_starts_with($urlPath, '/storage/')) {
+            return $urlPath;
+        }
+
+        if (! $host) {
+            return '/storage/'.ltrim($urlPath, '/');
+        }
+
+        return $path;
     }
 
     private function uniqueSlug(string $source, ?int $ignoreId = null): string

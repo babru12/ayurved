@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use App\Services\CartService;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
@@ -21,7 +22,7 @@ class GoogleAuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback(): RedirectResponse
+    public function callback(CartService $cartService): RedirectResponse
     {
         try {
             $googleUser = Socialite::driver('google')->user();
@@ -63,7 +64,8 @@ class GoogleAuthController extends Controller
 
         Auth::login($user, remember: true);
         request()->session()->regenerate();
+        $cartService->addPendingItem(request(), $user);
 
-        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('home'));
+        return redirect()->route('home');
     }
 }

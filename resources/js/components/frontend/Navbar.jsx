@@ -39,11 +39,12 @@ export default function Navbar() {
                             </Link>
                         )}
                         <Link
-                            href="/profile"
-                            className="hidden items-center gap-1.5 text-sm font-medium text-[#254C38] transition hover:text-[#A47C45] md:inline-flex"
+                            href={route('account.index')}
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#254C38] transition hover:text-[#A47C45]"
                         >
                             <UserRound size={18} />
-                            <span>{user.name}</span>
+                            <span className="hidden lg:inline">{user.name}</span>
+                            <span className="lg:hidden">Account</span>
                         </Link>
                         <Link
                             href={route('logout')}
@@ -67,7 +68,7 @@ export default function Navbar() {
                         </Link>
                     </>
                 )}
-                <Link href="/account/wishlist" aria-label="Wishlist" className="relative p-1 transition hover:text-[#B58A51]">
+                <Link href={route('account.wishlist')} aria-label="Wishlist" className="relative p-1 transition hover:text-[#B58A51]">
                     <Heart size={20} />
                     {wishlistCount > 0 && (
                         <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#A47C45] px-1 text-[10px] font-bold text-white">

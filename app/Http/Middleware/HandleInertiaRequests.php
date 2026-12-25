@@ -34,10 +34,58 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'cart' => fn () => $this->cartData($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
         ];
+    }
+
+    private function cartData(Request $request): array
+    {
+        $user = $request->user();
+        $cart = $user?->cart()->with('items.product.category')->first();
+        $items = $cart?->items
+            ->filter(fn ($item) => $item->product && $item->product->is_active)
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'product_id' => $item->product->id,
+                'name' => $item->product->name,
+                'slug' => $item->product->slug,
+                'subtitle' => $item->product->subtitle,
+                'category' => $item->product->category?->name,
+                'price' => (float) $item->product->price,
+                'oldPrice' => $item->product->compare_at_price ? (float) $item->product->compare_at_price : null,
+                'stock' => (int) $item->product->stock,
+                'image' => $this->imageUrl($item->product->image),
+                'quantity' => $item->quantity,
+            ])
+            ->values() ?? collect();
+
+        return [
+            'items' => $items,
+            'count' => $items->sum('quantity'),
+            'subtotal' => $items->sum(fn ($item) => $item['price'] * $item['quantity']),
+        ];
+    }
+
+    private function imageUrl(?string $path): ?string
+    {
+        if (! filled($path)) {
+            return null;
+        }
+
+        $host = parse_url($path, PHP_URL_HOST);
+        $urlPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return $path;
+        }
+
+        if (str_starts_with($urlPath, '/storage/')) {
+            return $urlPath;
+        }
+
+        return $host ? $path : '/storage/'.ltrim($urlPath, '/');
     }
 }
