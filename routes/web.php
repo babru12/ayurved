@@ -3,9 +3,12 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\NewPageController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Frontend\CategoryController;
+use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\AccountController;
 use App\Http\Controllers\Frontend\HomeController;
@@ -27,12 +30,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
     Route::delete('/cart/items', [CartController::class, 'clear'])->name('cart.clear');
+    Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+    Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 });
 Route::get('/about', fn () => Inertia::render('frontend/about/OurStory'))->name('about');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/contact', fn () => Inertia::render('frontend/contact/Contact'))->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::get('/shipping', fn () => Inertia::render('frontend/policies/ShippingPolicy'))->name('shipping');
 Route::get('/privacy', fn () => Inertia::render('frontend/policies/PrivacyPolicy'))->name('privacy');
+Route::get('/terms', fn () => Inertia::render('frontend/policies/TermsAndConditions'))->name('terms');
 
 
 Route::get('/dashboard', function () {
@@ -60,6 +67,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
     Route::resource('products', AdminProductController::class)->except(['show']);
+    Route::resource('coupons', AdminCouponController::class)->except(['create', 'show', 'edit']);
+    Route::get('/contact-messages', [AdminContactMessageController::class, 'index'])->name('contact-messages.index');
+    Route::patch('/contact-messages/{contactMessage}/read', [AdminContactMessageController::class, 'markRead'])->name('contact-messages.read');
 });
 
 require __DIR__.'/auth.php';

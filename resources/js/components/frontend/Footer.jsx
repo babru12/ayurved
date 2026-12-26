@@ -3,7 +3,7 @@ import Logo from '@/components/common/Logo';
 
 const groups = [
     { title: 'Quick Links', links: [['Shop All', '/products'], ['Categories', '/categories'], ['About Us', '/about']] },
-    { title: 'Customer Care', links: [['Contact Us', '/contact'], ['Shipping Policy', '/shipping'], ['Privacy Policy', '/privacy']] },
+    { title: 'Customer Care', links: [['Contact Us', '/contact'], ['Shipping & Returns', '/shipping'], ['Privacy Policy', '/privacy'], ['Terms & Conditions', '/terms']] },
 ];
 
 export default function Footer() {
@@ -17,7 +17,7 @@ export default function Footer() {
                         {group.links.map(([label, href]) => <Link key={label} href={href} className="mb-3 block text-sm text-white/60 hover:text-white">{label}</Link>)}
                     </div>
                 ))}
-                <div><h2 className="mb-5 font-semibold">Get in Touch</h2><a className="text-sm text-white/60" href="mailto:support@example.com">support@example.com</a></div>
+                <div><h2 className="mb-5 font-semibold">Get in Touch</h2><a className="text-sm text-white/60" href="mailto:agp@tijocity45.net">agp@tijocity45.net</a></div>
             </div>
             <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-6 text-center text-xs text-white/50">© {new Date().getFullYear()} AyurVeda. All rights reserved.</div>
         </footer>

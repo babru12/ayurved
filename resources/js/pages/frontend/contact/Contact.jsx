@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Head } from '@inertiajs/react';
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
+import { CheckCircle2, Clock, Mail, MapPin, Send, UserRound } from 'lucide-react';
+import InputError from '@/components/InputError';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 
@@ -8,32 +9,36 @@ const contactDetails = [
     {
         icon: Mail,
         label: 'Email Us',
-        value: 'support@example.com',
-        detail: 'We reply within one business day.',
+        value: 'agp@tijocity45.net',
+        detail: 'Customer care and order support.',
     },
     {
-        icon: Phone,
-        label: 'Call Support',
-        value: '+91 98765 43210',
-        detail: 'Monday to Saturday, 9:30 AM – 6:30 PM IST',
+        icon: UserRound,
+        label: 'Grievance Officer',
+        value: 'AG Prasanna Mallik',
+        detail: 'Consumer grievance contact.',
     },
     {
         icon: MapPin,
-        label: 'Botanical Studio',
-        value: 'Jaipur, Rajasthan',
-        detail: 'Small-batch Ayurvedic formulation house',
+        label: 'Business Address',
+        value: 'Krishna Tower, Nayapalli, Bhubaneswar, Odisha',
+        detail: 'Tijocity',
     },
 ];
 
 export default function Contact() {
-    const [form, setForm] = useState({ name: '', email: '', topic: 'Product Guidance', message: '' });
+    const { data, setData, post, processing, errors, reset } = useForm({ name: '', email: '', topic: 'Product Guidance', message: '' });
     const [submitted, setSubmitted] = useState(false);
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return;
-        setSubmitted(true);
-        setForm({ name: '', email: '', topic: 'Product Guidance', message: '' });
+        post(route('contact.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setSubmitted(true);
+                reset();
+            },
+        });
     };
 
     return (
@@ -104,7 +109,7 @@ export default function Contact() {
                                     Message received
                                 </h3>
                                 <p className="mt-2 text-sm text-[#697467]">
-                                    Thank you for reaching out. We will respond to your inquiry within 24 hours.
+                                    Thank you for reaching out. Your message has been received by our team.
                                 </p>
                                 <button
                                     type="button"
@@ -124,11 +129,12 @@ export default function Contact() {
                                         <input
                                             type="text"
                                             required
-                                            value={form.name}
-                                            onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                            value={data.name}
+                                            onChange={(e) => setData('name', e.target.value)}
                                             placeholder="Aarav Sharma"
                                             className="mt-2 w-full rounded-xl border border-[#E8E5D9] bg-[#FAF9F4] px-4 py-3 text-sm outline-none transition focus:border-[#254C38] focus:bg-white"
                                         />
+                                        <InputError message={errors.name} className="mt-2" />
                                     </label>
                                     <label className="block">
                                         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#536155]">
@@ -137,11 +143,12 @@ export default function Contact() {
                                         <input
                                             type="email"
                                             required
-                                            value={form.email}
-                                            onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                            value={data.email}
+                                            onChange={(e) => setData('email', e.target.value)}
                                             placeholder="you@example.com"
                                             className="mt-2 w-full rounded-xl border border-[#E8E5D9] bg-[#FAF9F4] px-4 py-3 text-sm outline-none transition focus:border-[#254C38] focus:bg-white"
                                         />
+                                        <InputError message={errors.email} className="mt-2" />
                                     </label>
                                 </div>
 
@@ -150,8 +157,8 @@ export default function Contact() {
                                         Topic
                                     </span>
                                     <select
-                                        value={form.topic}
-                                        onChange={(e) => setForm({ ...form, topic: e.target.value })}
+                                        value={data.topic}
+                                        onChange={(e) => setData('topic', e.target.value)}
                                         className="mt-2 w-full rounded-xl border border-[#E8E5D9] bg-[#FAF9F4] px-4 py-3 text-sm outline-none transition focus:border-[#254C38] focus:bg-white"
                                     >
                                         <option>Product Guidance</option>
@@ -159,6 +166,7 @@ export default function Contact() {
                                         <option>Wholesale &amp; Partnerships</option>
                                         <option>General Feedback</option>
                                     </select>
+                                    <InputError message={errors.topic} className="mt-2" />
                                 </label>
 
                                 <label className="block">
@@ -168,18 +176,20 @@ export default function Contact() {
                                     <textarea
                                         rows={5}
                                         required
-                                        value={form.message}
-                                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                                        value={data.message}
+                                        onChange={(e) => setData('message', e.target.value)}
                                         placeholder="Tell us how we can assist you..."
                                         className="mt-2 w-full rounded-xl border border-[#E8E5D9] bg-[#FAF9F4] px-4 py-3 text-sm outline-none transition focus:border-[#254C38] focus:bg-white"
                                     />
+                                    <InputError message={errors.message} className="mt-2" />
                                 </label>
 
                                 <button
                                     type="submit"
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#254C38] px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#193827]"
+                                    disabled={processing}
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#254C38] px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#193827] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    <Send size={15} /> Send Message
+                                    <Send size={15} /> {processing ? 'Sending…' : 'Send Message'}
                                 </button>
                             </form>
                         )}

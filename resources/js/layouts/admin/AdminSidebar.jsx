@@ -5,7 +5,9 @@ import {
     LayoutDashboard,
     Leaf,
     LogOut,
+    Mail,
     Package,
+    TicketPercent,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +25,13 @@ const navGroups = [
         items: [
             { title: 'Categories', href: '/admin/categories', icon: FolderTree },
             { title: 'Products', href: '/admin/products', icon: Package },
+            { title: 'Coupons', href: '/admin/coupons', icon: TicketPercent },
+        ],
+    },
+    {
+        label: 'Support',
+        items: [
+            { title: 'Contact Messages', href: '/admin/contact-messages', icon: Mail },
         ],
     },
 ];

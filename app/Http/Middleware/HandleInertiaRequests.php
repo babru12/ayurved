@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use App\Services\CouponService;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -45,7 +46,7 @@ class HandleInertiaRequests extends Middleware
     private function cartData(Request $request): array
     {
         $user = $request->user();
-        $cart = $user?->cart()->with('items.product.category')->first();
+        $cart = $user?->cart()->with('items.product.category', 'coupon')->first();
         $items = $cart?->items
             ->filter(fn ($item) => $item->product && $item->product->is_active)
             ->map(fn ($item) => [
@@ -63,10 +64,19 @@ class HandleInertiaRequests extends Middleware
             ])
             ->values() ?? collect();
 
+        $subtotal = (float) $items->sum(fn ($item) => $item['price'] * $item['quantity']);
+        $discount = $cart ? app(CouponService::class)->discount($cart) : 0;
+        $coupon = $cart?->coupon;
+
         return [
             'items' => $items,
             'count' => $items->sum('quantity'),
-            'subtotal' => $items->sum(fn ($item) => $item['price'] * $item['quantity']),
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'coupon' => $coupon && $discount > 0 ? [
+                'code' => $coupon->code,
+                'name' => $coupon->name,
+            ] : null,
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Services\CouponService;
 use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,9 +93,31 @@ class CartController extends Controller
 
     public function clear(Request $request): RedirectResponse
     {
-        $request->user()->cart?->items()->delete();
+        $cart = $request->user()->cart;
+        $cart?->items()->delete();
+        $cart?->update(['coupon_id' => null]);
 
         return back();
+    }
+
+    public function applyCoupon(Request $request, CouponService $coupons): RedirectResponse
+    {
+        $validated = $request->validate(['code' => ['required', 'string', 'max:40']]);
+        $cart = $request->user()->cart()->with('items.product', 'coupon')->first();
+        if (! $cart || $cart->items->isEmpty()) {
+            return back()->withErrors(['code' => 'Add a product to your cart before applying a coupon.']);
+        }
+
+        $coupons->apply($cart, $validated['code']);
+
+        return back()->with('success', 'Coupon applied to your cart.');
+    }
+
+    public function removeCoupon(Request $request): RedirectResponse
+    {
+        $request->user()->cart?->update(['coupon_id' => null]);
+
+        return back()->with('success', 'Coupon removed.');
     }
 
     private function authorizeCartItem(Request $request, CartItem $cartItem): void

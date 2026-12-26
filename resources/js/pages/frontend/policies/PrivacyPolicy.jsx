@@ -1,71 +1,36 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
-import Breadcrumb from '@/components/common/Breadcrumb';
-import FrontendLayout from '@/layouts/frontend/FrontendLayout';
+import PolicyPage from '@/components/common/PolicyPage';
 
 const sections = [
     {
-        title: 'Information We Collect',
-        body: 'When you create an account, place an order, or contact us, we collect only the details needed to fulfill your request—such as your name, email address, shipping address, and order history.',
+        title: 'Information we collect',
+        body: 'We collect information you provide when you create or update an account, save an address, contact us, or place an order. This can include your name, email address, phone number, delivery address, profile photo, and order details. If you sign in with Google, we receive the basic account information Google shares with your permission. Our systems also receive technical information needed to keep the site secure and working, such as session and request logs.',
     },
     {
-        title: 'How We Use Your Information',
-        body: 'Your details are used to process orders, send shipping updates, respond to inquiries, and improve our storefront experience. We never sell or rent personal information to third parties.',
+        title: 'How we use information',
+        body: 'We use information to create and protect accounts, provide the shopping service, save your cart and addresses, process orders and delivery, respond to questions, prevent misuse, and meet legal or accounting requirements. We will use your contact details for promotional messages only where you have agreed or where applicable law permits; you can ask us to stop those messages.',
     },
     {
-        title: 'Cookies & Local Storage',
-        body: 'We use essential session cookies for authentication and browser local storage to preserve your shopping bag and wishlist across visits.',
+        title: 'When information is shared',
+        body: 'We share only what is reasonably needed with service providers that help operate the site, authenticate accounts, process payments when available, deliver orders, provide customer support, or meet legal requirements. These providers must handle information for the services they provide. We do not sell personal information to advertisers.',
     },
     {
-        title: 'Your Rights & Choices',
-        body: 'You may request access to, correction of, or deletion of your personal data at any time by writing to support@example.com.',
+        title: 'Cookies, cart, and wishlist',
+        body: 'Essential session cookies keep sign-in and site requests working. Your cart is stored on our server and linked to your account. Wishlist items are currently saved in your browser storage, so they may not appear on another device and can be cleared when browser data is removed. Google sign-in also relies on the session needed to complete authentication.',
+    },
+    {
+        title: 'Retention and security',
+        body: 'We keep personal information for as long as needed to provide the service, resolve disputes, maintain required business records, and meet legal obligations. We use reasonable safeguards to protect information, but no online service can guarantee absolute security. If you believe your account or information has been misused, contact us promptly.',
+    },
+    {
+        title: 'Your choices and requests',
+        body: 'You can update your profile and saved addresses in the account section. You may contact us to request access to, correction of, or deletion of personal information, or to withdraw consent where processing relies on consent. We may need to retain certain records where the law requires it or where they are needed to resolve a dispute.',
+    },
+    {
+        title: 'Product and health information',
+        body: 'Information you send us about your health or product preferences is used only to respond to your request. Please do not include sensitive health details unless they are necessary. Product descriptions are general information and are not a diagnosis or a substitute for advice from a qualified healthcare professional.',
     },
 ];
 
 export default function PrivacyPolicy() {
-    return (
-        <FrontendLayout>
-            <Head title="Privacy Policy" />
-
-            <main className="mx-auto min-h-[60vh] max-w-4xl px-5 py-10 lg:px-8 lg:py-14">
-                <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }]} />
-
-                <header className="mt-8 border-b border-[#E8E5D9] pb-8">
-                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#A47C45]">
-                        Customer Care
-                    </p>
-                    <h1 className="font-lora text-4xl font-medium tracking-tight text-[#254C38] md:text-5xl">
-                        Privacy Policy
-                    </h1>
-                    <p className="mt-3 text-sm leading-6 text-[#697467] md:text-base">
-                        How we respect, protect, and handle your personal information.
-                    </p>
-                </header>
-
-                <section className="mt-10 space-y-6">
-                    {sections.map((section) => (
-                        <article key={section.title} className="rounded-2xl border border-[#E8E5D9] bg-white p-6">
-                            <div className="flex items-center gap-2.5 text-[#254C38]">
-                                <ShieldCheck size={18} className="text-[#A47C45]" />
-                                <h2 className="font-lora text-xl font-medium">{section.title}</h2>
-                            </div>
-                            <p className="mt-3 text-sm leading-7 text-[#536155]">{section.body}</p>
-                        </article>
-                    ))}
-                </section>
-
-                <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E8E5D9] bg-[#F0EFE5] p-6">
-                    <p className="text-sm text-[#536155]">
-                        Questions about data privacy? Reach out to our team anytime.
-                    </p>
-                    <Link
-                        href="/contact"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#254C38] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#193827]"
-                    >
-                        Contact Us <ArrowRight size={14} />
-                    </Link>
-                </div>
-            </main>
-        </FrontendLayout>
-    );
+    return <PolicyPage title="Privacy Policy" summary="This policy explains what information this store may collect, how we use it, and the choices available to you." sections={sections} closing="This policy should be reviewed and updated when the store’s services, providers, or data practices change." />;
 }

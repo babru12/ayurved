@@ -55,7 +55,7 @@ export default function OurStory() {
         <FrontendLayout>
             <Head title="Our Story" />
 
-            <main>
+            <main className="font-lato">
                 <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-16">
                     <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Our Story' }]} />
 
@@ -66,7 +66,7 @@ export default function OurStory() {
                             </p>
                             <h1 className="font-lora text-4xl font-medium leading-tight tracking-tight text-[#254C38] md:text-5xl">
                                 Inspired by Nature.
-                                <span className="block font-serif italic text-[#A47C45]">
+                                <span className="block text-[#A47C45]">
                                     Rooted in Ayurveda.
                                 </span>
                             </h1>
@@ -97,9 +97,9 @@ export default function OurStory() {
 
                         <div className="overflow-hidden rounded-[30px] border border-[#E8E5D9] bg-[#EAECDD]">
                             <img
-                                src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1000"
+                                src="/homepage/story_image.png"
                                 alt="Fresh Ayurvedic herbs and natural botanical ingredients"
-                                className="h-[360px] w-full object-cover md:h-[500px]"
+                                className="block h-auto w-full"
                             />
                         </div>
                     </div>

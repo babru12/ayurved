@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Heart, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, Leaf } from 'lucide-react';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
@@ -11,29 +11,24 @@ const FREE_SHIPPING_THRESHOLD = 499;
 const SHIPPING_FEE = 49;
 
 export default function Cart() {
-    const { items, updateQuantity, removeItem, clearCart, count, subtotal } = useCart();
+    const { items, updateQuantity, removeItem, clearCart, count, subtotal, discount, coupon } = useCart();
     const { toggle: toggleWishlist, contains: inWishlist } = useWishlist();
     const [promoCode, setPromoCode] = useState('');
-    const [appliedCode, setAppliedCode] = useState('');
     const [promoMessage, setPromoMessage] = useState('');
 
     const shipping = items.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-    const discount = appliedCode === 'AYUR10' ? Math.round(subtotal * 0.1) : 0;
     const total = Math.max(0, subtotal - discount + shipping);
     const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
     const handleApplyPromo = (event) => {
         event.preventDefault();
-        const normalized = promoCode.trim().toUpperCase();
-        if (!normalized) return;
-
-        if (normalized === 'AYUR10') {
-            setAppliedCode('AYUR10');
-            setPromoMessage('10% botanical welcome discount applied.');
-        } else {
-            setAppliedCode('');
-            setPromoMessage('Invalid code. Try AYUR10 for 10% off.');
-        }
+        if (!promoCode.trim()) return;
+        setPromoMessage('');
+        router.post('/cart/coupon', { code: promoCode }, {
+            preserveScroll: true,
+            onSuccess: () => setPromoMessage('Coupon applied to your cart.'),
+            onError: (errors) => setPromoMessage(errors.code || 'We could not apply that coupon.'),
+        });
     };
 
     const handleMoveToWishlist = (item) => {
@@ -208,9 +203,7 @@ export default function Cart() {
                                 >
                                     Continue shopping <ArrowRight size={15} />
                                 </Link>
-                                <p className="text-xs text-[#697467]">
-                                    Tip: Use code <span className="font-semibold text-[#254C38]">AYUR10</span> for 10% off.
-                                </p>
+                                <p className="text-xs text-[#697467]">Have a coupon? Apply it to see your updated total.</p>
                             </div>
                         </section>
 
@@ -239,9 +232,9 @@ export default function Cart() {
                                     <dt className="text-[#697467]">Subtotal</dt>
                                     <dd className="font-semibold text-[#243B2D]">{formatCurrency(subtotal)}</dd>
                                 </div>
-                                {discount > 0 && (
+                                {coupon && discount > 0 && (
                                     <div className="flex items-center justify-between text-[#254C38]">
-                                        <dt>Discount ({appliedCode})</dt>
+                                        <dt>Discount ({coupon.code})</dt>
                                         <dd className="font-semibold">-{formatCurrency(discount)}</dd>
                                     </div>
                                 )}
@@ -268,15 +261,19 @@ export default function Cart() {
                                         type="text"
                                         value={promoCode}
                                         onChange={(event) => setPromoCode(event.target.value)}
-                                        placeholder="Enter code (e.g. AYUR10)"
+                                        placeholder="Enter coupon code"
                                         className="min-w-0 flex-1 rounded-xl border border-[#D8D8C9] bg-white px-3.5 py-2.5 text-sm text-[#243B2D] outline-none transition focus:border-[#254C38]"
                                     />
-                                    <button
+                                    {coupon ? <button
+                                        type="button"
+                                        onClick={() => { setPromoMessage(''); router.delete('/cart/coupon', { preserveScroll: true }); }}
+                                        className="rounded-xl border border-[#254C38] px-4 py-2.5 text-xs font-semibold text-[#254C38] transition hover:bg-[#254C38] hover:text-white"
+                                    >Remove</button> : <button
                                         type="submit"
                                         className="rounded-xl border border-[#254C38] px-4 py-2.5 text-xs font-semibold text-[#254C38] transition hover:bg-[#254C38] hover:text-white"
                                     >
                                         Apply
-                                    </button>
+                                    </button>}
                                 </div>
                                 {promoMessage && (
                                     <p className="mt-2 text-xs text-[#536155]">{promoMessage}</p>
