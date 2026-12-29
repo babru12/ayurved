@@ -8,15 +8,15 @@ import useWishlist from '@/hooks/useWishlist';
 import { formatCurrency } from '@/utils/currency';
 
 const FREE_SHIPPING_THRESHOLD = 499;
-const SHIPPING_FEE = 49;
+const SHIPPING_FEE = 1;
 
 export default function Cart() {
-    const { items, updateQuantity, removeItem, clearCart, count, subtotal, discount, coupon } = useCart();
+    const { items, updateQuantity, removeItem, clearCart, count, unavailableCount, subtotal, discount, coupon } = useCart();
     const { toggle: toggleWishlist, contains: inWishlist } = useWishlist();
     const [promoCode, setPromoCode] = useState('');
     const [promoMessage, setPromoMessage] = useState('');
 
-    const shipping = items.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+    const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
     const total = Math.max(0, subtotal - discount + shipping);
     const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
@@ -62,7 +62,7 @@ export default function Cart() {
                     {items.length > 0 && (
                         <div className="flex items-center gap-4 text-sm">
                             <span className="text-[#697467]">
-                                {count} {count === 1 ? 'item' : 'items'}
+                                {count} available {count === 1 ? 'item' : 'items'}{unavailableCount > 0 ? ` · ${unavailableCount} unavailable` : ''}
                             </span>
                             <button
                                 type="button"
@@ -133,6 +133,7 @@ export default function Cart() {
                                             <h2 className="mt-1 font-lora text-lg font-medium text-[#254C38]">
                                                 {item.name}
                                             </h2>
+                                            {!item.isAvailable && <p className="mt-1 text-xs font-semibold text-red-700">Unavailable for purchase. Remove it or ask the store to activate it.</p>}
                                             {item.subtitle && (
                                                 <p className="mt-0.5 text-xs text-[#697467]">{item.subtitle}</p>
                                             )}
@@ -149,7 +150,7 @@ export default function Cart() {
                                         </div>
 
                                         <div className="flex flex-wrap items-center justify-between gap-4 sm:flex-col sm:items-end">
-                                            <div className="flex items-center rounded-xl border border-[#E8E5D9] bg-[#FAF9F4]">
+                                            {item.isAvailable ? <div className="flex items-center rounded-xl border border-[#E8E5D9] bg-[#FAF9F4]">
                                                 <button
                                                     type="button"
                                                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -169,7 +170,7 @@ export default function Cart() {
                                                 >
                                                     <Plus size={14} />
                                                 </button>
-                                            </div>
+                                            </div> : <span className="text-xs font-medium text-red-700">Unavailable</span>}
 
                                             <p className="text-base font-bold text-[#243B2D]">
                                                 {formatCurrency(item.price * item.quantity)}
@@ -280,12 +281,17 @@ export default function Cart() {
                                 )}
                             </form>
 
-                            <button
-                                type="button"
+                            {unavailableCount > 0 && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-5 text-red-800">
+                                Remove unavailable products before checkout. If the product should be sold, an admin can activate it under Admin → Products.
+                            </p>}
+                            {unavailableCount === 0 ? <Link
+                                href={route('checkout.show')}
                                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#254C38] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#193827]"
                             >
                                 Proceed to Checkout <ArrowRight size={16} />
-                            </button>
+                            </Link> : <button type="button" disabled className="mt-6 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#254C38]/50 px-6 py-3.5 text-sm font-semibold text-white">
+                                Remove unavailable items to checkout
+                            </button>}
 
                             <ul className="mt-6 space-y-2.5 border-t border-[#D8D8C9] pt-5 text-xs text-[#697467]">
                                 <li className="flex items-center gap-2.5">

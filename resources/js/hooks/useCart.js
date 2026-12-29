@@ -55,6 +55,7 @@ export default function useCart() {
         quantityFor,
         setProductQuantity,
         count: Number(cart.count) || 0,
+        unavailableCount: Number(cart.unavailableCount) || 0,
         subtotal: Number(cart.subtotal) || 0,
         discount: Number(cart.discount) || 0,
         coupon: cart.coupon || null,

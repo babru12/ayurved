@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $cart = $user?->cart()->with('items.product.category', 'coupon')->first();
         $items = $cart?->items
-            ->filter(fn ($item) => $item->product && $item->product->is_active)
+            ->filter(fn ($item) => $item->product)
             ->map(fn ($item) => [
                 'id' => $item->id,
                 'product_id' => $item->product->id,
@@ -59,18 +59,21 @@ class HandleInertiaRequests extends Middleware
                 'price' => (float) $item->product->price,
                 'oldPrice' => $item->product->compare_at_price ? (float) $item->product->compare_at_price : null,
                 'stock' => (int) $item->product->stock,
+                'isAvailable' => $item->product->is_active && (int) $item->product->stock > 0,
                 'image' => $this->imageUrl($item->product->image),
                 'quantity' => $item->quantity,
             ])
             ->values() ?? collect();
 
-        $subtotal = (float) $items->sum(fn ($item) => $item['price'] * $item['quantity']);
+        $availableItems = $items->where('isAvailable', true);
+        $subtotal = (float) $availableItems->sum(fn ($item) => $item['price'] * $item['quantity']);
         $discount = $cart ? app(CouponService::class)->discount($cart) : 0;
         $coupon = $cart?->coupon;
 
         return [
             'items' => $items,
-            'count' => $items->sum('quantity'),
+            'count' => $availableItems->sum('quantity'),
+            'unavailableCount' => $items->count() - $availableItems->count(),
             'subtotal' => $subtotal,
             'discount' => $discount,
             'coupon' => $coupon && $discount > 0 ? [

@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, PackageCheck } from 'lucide-react';
 import AccountLayout from '@/layouts/frontend/AccountLayout';
+import { formatCurrency } from '@/utils/currency';
 
 export default function OrderList({ orders = [] }) {
     return (
@@ -11,7 +12,11 @@ export default function OrderList({ orders = [] }) {
                     {orders.map((order) => (
                         <article key={order.id} className="rounded-2xl border border-[#E8E5D9] bg-white p-5">
                             <h2 className="font-semibold text-[#254C38]">Order {order.number}</h2>
-                            <p className="mt-1 text-sm text-[#697467]">{order.status} · {order.created_at}</p>
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#697467]">
+                                <span>{order.status}</span><span aria-hidden="true">·</span><span>{order.created_at}</span>
+                                <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${order.payment_status === 'Paid' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>Payment {order.payment_status}</span>
+                            </div>
+                            <p className="mt-3 text-sm text-[#536155]">{order.item_count} {order.item_count === 1 ? 'item' : 'items'} · <span className="font-semibold text-[#254C38]">{formatCurrency(order.total)}</span></p>
                         </article>
                     ))}
                 </div>
