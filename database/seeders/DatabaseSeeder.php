@@ -362,5 +362,7 @@ class DatabaseSeeder extends Seeder
 
         // Remove old demo products
         Product::whereNotIn('slug', $productSlugs)->delete();
+
+        $this->call(DeliveryPartnerSeeder::class);
     }
 }

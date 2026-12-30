@@ -22,8 +22,8 @@ class NewPasswordController extends Controller
     public function create(Request $request): Response
     {
         return Inertia::render('Auth/ResetPassword', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
+            'email' => (string) $request->query('email', ''),
+            'token' => (string) $request->route('token'),
         ]);
     }
 
@@ -34,6 +34,10 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email', ''))),
+        ]);
+
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',

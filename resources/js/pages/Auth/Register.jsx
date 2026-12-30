@@ -1,7 +1,9 @@
 import InputError from '@/components/InputError';
 import GoogleAuthButton from '@/components/common/GoogleAuthButton';
+import PasswordInput from '@/components/common/PasswordInput';
 import AuthLayout from '@/layouts/frontend/AuthLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
+import Seo from '@/components/common/Seo';
 
 const inputClassName = 'mt-2 w-full rounded-xl border border-[#E2E5DD] bg-[#FCFCFA] px-4 py-3 text-sm text-[#243B2D] outline-none transition placeholder:text-[#9AA197] focus:border-[#55745C] focus:bg-white focus:ring-4 focus:ring-[#254C38]/[0.08]';
 
@@ -20,7 +22,7 @@ export default function Register() {
 
     return (
         <AuthLayout>
-            <Head title="Create account" />
+            <Seo title="Create account" description="Create your tijocity45 customer account." robots="noindex,nofollow" />
             <section className="rounded-3xl border border-white/80 bg-white/95 p-6 shadow-xl shadow-[#243B2D]/[0.08] sm:p-8">
                 <div className="mb-6 text-center">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A47C45]">Join our community</p>
@@ -75,9 +77,8 @@ export default function Register() {
 
                     <div>
                         <label htmlFor="password" className="text-sm font-semibold text-[#344238]">Password</label>
-                        <input
+                        <PasswordInput
                             id="password"
-                            type="password"
                             name="password"
                             value={data.password}
                             onChange={(event) => setData('password', event.target.value)}
@@ -86,16 +87,16 @@ export default function Register() {
                             placeholder="Create a password"
                             aria-invalid={Boolean(errors.password)}
                             aria-describedby={errors.password ? 'password-error' : undefined}
-                            className={inputClassName}
+                            wrapperClassName="mt-2"
+                            className={inputClassName.replace('mt-2 ', '')}
                         />
                         <InputError id="password-error" message={errors.password} className="mt-2" />
                     </div>
 
                     <div>
                         <label htmlFor="password_confirmation" className="text-sm font-semibold text-[#344238]">Confirm password</label>
-                        <input
+                        <PasswordInput
                             id="password_confirmation"
-                            type="password"
                             name="password_confirmation"
                             value={data.password_confirmation}
                             onChange={(event) => setData('password_confirmation', event.target.value)}
@@ -104,7 +105,8 @@ export default function Register() {
                             placeholder="Enter your password again"
                             aria-invalid={Boolean(errors.password_confirmation)}
                             aria-describedby={errors.password_confirmation ? 'password-confirmation-error' : undefined}
-                            className={inputClassName}
+                            wrapperClassName="mt-2"
+                            className={inputClassName.replace('mt-2 ', '')}
                         />
                         <InputError id="password-confirmation-error" message={errors.password_confirmation} className="mt-2" />
                     </div>

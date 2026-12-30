@@ -1,12 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import Breadcrumb from '@/components/common/Breadcrumb';
+import Seo from '@/components/common/Seo';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 
 export default function PolicyPage({ title, summary, sections, closing = 'If you have a question about this policy, contact our customer-care team.' }) {
     return (
         <FrontendLayout>
-            <Head title={title} />
+            <Seo title={title} description={summary} />
             <main className="mx-auto min-h-[60vh] max-w-4xl px-5 py-10 font-lato lg:px-8 lg:py-14">
                 <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: title }]} />
                 <header className="mt-8 border-b border-[#E8E5D9] pb-8">

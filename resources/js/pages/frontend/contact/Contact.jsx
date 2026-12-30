@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { CheckCircle2, Clock, Mail, MapPin, Send, UserRound } from 'lucide-react';
 import InputError from '@/components/InputError';
+import Seo from '@/components/common/Seo';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 
@@ -43,7 +44,11 @@ export default function Contact() {
 
     return (
         <FrontendLayout>
-            <Head title="Contact Us" />
+            <Seo
+                title="Contact Us"
+                description="Contact tijocity45 customer support for help with orders, ingredients, or product guidance."
+                canonical="/contact"
+            />
 
             <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
                 <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} />

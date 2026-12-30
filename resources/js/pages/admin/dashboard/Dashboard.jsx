@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { AlertTriangle, ArrowRight, FolderTree, Package, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, FolderTree, Package, ShoppingBag, Truck, Users } from 'lucide-react';
 import AdminLayout from '@/layouts/admin/AdminLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,12 @@ export default function Dashboard({ stats, recentProducts = [], categories = [] 
             icon: Users,
         },
         {
+            title: 'Orders',
+            value: stats?.orders ?? 0,
+            subtitle: `${stats?.shipped ?? 0} active Ekart shipments`,
+            icon: ShoppingBag,
+        },
+        {
             title: 'Low Stock Alerts',
             value: stats?.lowStock ?? 0,
             subtitle: '10 or fewer units left',
@@ -36,7 +42,20 @@ export default function Dashboard({ stats, recentProducts = [], categories = [] 
     ];
 
     return (
-        <AdminLayout title="Dashboard" description="Store catalog overview and quick metrics">
+        <AdminLayout
+            title="Dashboard"
+            description="Store catalog overview and quick metrics"
+            actions={
+                <div className="flex gap-2">
+                    <Button variant="outline" size="sm" nativeButton={false} render={<Link href={route('admin.delivery-partners.index')} />}>
+                        <Truck className="mr-1.5 h-3.5 w-3.5" /> Ekart Settings
+                    </Button>
+                    <Button size="sm" nativeButton={false} render={<Link href={route('admin.orders.index')} />}>
+                        <ShoppingBag className="mr-1.5 h-3.5 w-3.5" /> Orders
+                    </Button>
+                </div>
+            }
+        >
             <Head title="Admin Dashboard" />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

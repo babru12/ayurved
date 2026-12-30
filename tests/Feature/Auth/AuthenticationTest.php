@@ -32,6 +32,36 @@ test('admin users are redirected to admin dashboard on login', function () {
     $response->assertRedirect(route('admin.dashboard', absolute: false));
 });
 
+test('email login redirects back to protected intended url or referring public page', function () {
+    $user = User::factory()->create(['role' => 'customer']);
+
+    $this->get('/checkout')->assertRedirect(route('login'));
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(url('/checkout'));
+
+    auth()->logout();
+
+    $this->withHeader('Referer', url('/products/amla-zing-blast'))
+        ->get('/login')
+        ->assertOk();
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(url('/products/amla-zing-blast'));
+});
+
+test('dashboard route redirects customers to home and admins to admin dashboard', function () {
+    $customer = User::factory()->create(['role' => 'customer']);
+    $this->actingAs($customer)->get('/dashboard')->assertRedirect(route('home'));
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->get('/dashboard')->assertRedirect(route('admin.dashboard'));
+});
+
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 

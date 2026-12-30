@@ -58,7 +58,7 @@ export default function Wishlist() {
                                 href="/cart"
                                 className="inline-flex items-center gap-2 rounded-full border border-[#254C38] px-6 py-3.5 text-sm font-semibold text-[#254C38] transition hover:bg-[#254C38] hover:text-white"
                             >
-                                Go to Bag
+                                Go to Cart
                             </Link>
                         </div>
                     </div>

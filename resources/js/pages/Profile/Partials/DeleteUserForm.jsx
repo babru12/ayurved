@@ -3,7 +3,7 @@ import InputError from '@/components/InputError';
 import InputLabel from '@/components/InputLabel';
 import Modal from '@/components/Modal';
 import SecondaryButton from '@/components/SecondaryButton';
-import TextInput from '@/components/TextInput';
+import PasswordInput from '@/components/common/PasswordInput';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
@@ -79,21 +79,22 @@ export default function DeleteUserForm({ className = '' }) {
 
                     <div className="mt-6">
                         <InputLabel
-                            htmlFor="password"
+                            htmlFor="delete_account_password"
                             value="Password"
                             className="sr-only"
                         />
 
-                        <TextInput
-                            id="password"
-                            type="password"
+                        <PasswordInput
+                            id="delete_account_password"
                             name="password"
                             ref={passwordInput}
                             value={data.password}
                             onChange={(e) =>
                                 setData('password', e.target.value)
                             }
-                            className="mt-1 block w-3/4"
+                            wrapperClassName="mt-2 w-full sm:w-3/4"
+                            className="block w-full rounded-xl border border-[#D8D8C9] bg-white px-4 py-2.5 text-sm text-[#243B2D] outline-none transition focus:border-[#254C38] focus:ring-2 focus:ring-[#254C38]/10"
+                            autoComplete="current-password"
                             isFocused
                             placeholder="Password"
                         />

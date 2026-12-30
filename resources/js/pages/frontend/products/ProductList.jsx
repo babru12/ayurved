@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import Breadcrumb from '@/components/common/Breadcrumb';
+import Seo from '@/components/common/Seo';
 import ProductCard from '@/components/frontend/ProductCard';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 import useCart from '@/hooks/useCart';
@@ -30,6 +31,11 @@ export default function ProductList({ products = [], categories = ['All Products
 
     return (
         <FrontendLayout>
+            <Seo
+                title="Shop Ayurvedic Products"
+                description="Browse all natural Ayurvedic hair oils, herbal shampoos, soaps, scrubs, oral care, and digestion powders at tijocity45."
+                canonical="/products"
+            />
             <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
                 <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop All' }]} />
 
@@ -56,19 +62,22 @@ export default function ProductList({ products = [], categories = ['All Products
                 </div>
 
                 <div className="mt-7 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                    <nav aria-label="Filter by category" className="flex gap-2 overflow-x-auto pb-1">
-                        {categories.map((category) => (
-                            <button
-                                key={category}
-                                type="button"
-                                onClick={() => setActiveCategory(category)}
-                                aria-pressed={activeCategory === category}
-                                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${activeCategory === category ? 'bg-[#254C38] text-white' : 'bg-white text-[#536155] ring-1 ring-inset ring-[#E8E5D9] hover:ring-[#254C38]/40'}`}
-                            >
-                                {category}
-                            </button>
-                        ))}
-                    </nav>
+                    <div className="relative min-w-0">
+                        <nav aria-label="Filter by category" className="flex gap-2 overflow-x-auto pb-1 pr-6">
+                            {categories.map((category) => (
+                                <button
+                                    key={category}
+                                    type="button"
+                                    onClick={() => setActiveCategory(category)}
+                                    aria-pressed={activeCategory === category}
+                                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${activeCategory === category ? 'bg-[#254C38] text-white' : 'bg-white text-[#536155] ring-1 ring-inset ring-[#E8E5D9] hover:ring-[#254C38]/40'}`}
+                                >
+                                    {category}
+                                </button>
+                            ))}
+                        </nav>
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#FAF9F4] to-transparent lg:hidden" />
+                    </div>
 
                     <div className="flex items-center justify-between gap-3 text-sm text-[#697467] lg:justify-end">
                         <p aria-live="polite">{visibleProducts.length} {visibleProducts.length === 1 ? 'product' : 'products'}</p>

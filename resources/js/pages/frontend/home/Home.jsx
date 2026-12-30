@@ -1,67 +1,86 @@
-
-import { useEffect, useState } from "react";
-import { Link } from "@inertiajs/react";
+import { useEffect, useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import {
-    ShoppingBag,
-    Heart,
     ArrowRight,
+    ArrowUpRight,
     ChevronLeft,
     ChevronRight,
+    Heart,
     Leaf,
     ShieldCheck,
     Truck,
-    Star,
-    MoveRight,
-} from "lucide-react";
-import FrontendLayout from "@/layouts/frontend/FrontendLayout";
-import CartQuantityControl from "@/components/frontend/CartQuantityControl";
-import useCart from "@/hooks/useCart";
-import useWishlist from "@/hooks/useWishlist";
+} from 'lucide-react';
+import FrontendLayout from '@/layouts/frontend/FrontendLayout';
+import CartQuantityControl from '@/components/frontend/CartQuantityControl';
+import FloatingCheckoutBar from '@/components/frontend/FloatingCheckoutBar';
+import Seo from '@/components/common/Seo';
+import useCart from '@/hooks/useCart';
+import useWishlist from '@/hooks/useWishlist';
+import { formatCurrency } from '@/utils/currency';
 
 const heroSlides = [
     {
-        image: "/herobanner/haldi.png",
-        alt: "Tijo City 45 Haldi Chandan soap with turmeric and sandalwood",
-        title: "Haldi Chandan Soap",
-        description: "A gentle ritual inspired by nature",
+        image: '/herobanner/haldi.png',
+        alt: 'Haldi Chandan Soap crafted with turmeric and sandalwood',
+        label: 'Haldi Chandan Soap',
+        caption: 'Turmeric & sandalwood daily bathing bar',
+        href: '/products/haldi-chandan-soap',
     },
     {
-        image: "/herobanner/banner.webp",
-        alt: "Natural Ayurvedic herbs, roots, and ingredients",
-        title: "Rooted in Ayurveda",
-        description: "Traditional ingredients for modern living",
+        image: '/herobanner/banner.webp',
+        alt: 'Traditional Ayurvedic herbs, roots, and botanical powders',
+        label: 'Whole Botanicals',
+        caption: 'Honest Ayurvedic formulas from Odisha',
+        href: '/products',
     },
     {
-        image: "/herobanner/amlazing.png",
-        alt: "Tijo City 45 Amla Zing Blast digestion powder with amla and herbs",
-        title: "Amla Zing Blast",
-        description: "Bring a little more nature into your day",
+        image: '/herobanner/amlazing.png',
+        alt: 'Amla Zing Blast digestion powder with Triphala and herbs',
+        label: 'Amla Zing Blast',
+        caption: 'Triphala, amla, ginger & ajwain blend',
+        href: '/products/amla-zing-blast',
+    },
+];
+
+const commitments = [
+    {
+        icon: Leaf,
+        title: 'Readable ingredient labels',
+        desc: 'Every herb and weight printed clearly on the pack.',
+    },
+    {
+        icon: ShieldCheck,
+        title: 'Licensed under 1283-ISM(HR)',
+        desc: 'Batch-tracked formulas with 24-month labeled shelf life.',
+    },
+    {
+        icon: Truck,
+        title: 'Tracked India delivery',
+        desc: 'Free standard delivery on orders above ₹499.',
     },
 ];
 
 export default function Home({ categories = [], bestSellers: products = [] }) {
-    const { addItem, quantityFor, setProductQuantity } = useCart();
+    const { flash, shipping } = usePage().props;
+    const freeThreshold = Number(shipping?.free_shipping_threshold ?? 499);
+    const { items: cartItems, addItem, quantityFor, setProductQuantity } = useCart();
     const { toggle: toggleWishlist, contains: isWishlisted } = useWishlist();
+    const prefersReducedMotion = useReducedMotion();
+
     const [activeSlide, setActiveSlide] = useState(0);
     const [isCarouselPaused, setIsCarouselPaused] = useState(false);
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+    const [newsletterEmail, setNewsletterEmail] = useState('');
+    const [newsletterNotice, setNewsletterNotice] = useState('');
 
     useEffect(() => {
-        const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
-
-        updatePreference();
-        mediaQuery.addEventListener("change", updatePreference);
-
-        return () => mediaQuery.removeEventListener("change", updatePreference);
-    }, []);
-
-    useEffect(() => {
-        if (isCarouselPaused || prefersReducedMotion) return undefined;
+        if (isCarouselPaused || prefersReducedMotion) {
+            return undefined;
+        }
 
         const timer = window.setInterval(() => {
             setActiveSlide((current) => (current + 1) % heroSlides.length);
-        }, 5000);
+        }, 5500);
 
         return () => window.clearInterval(timer);
     }, [isCarouselPaused, prefersReducedMotion]);
@@ -74,17 +93,53 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
         setActiveSlide((current) => (current + 1) % heroSlides.length);
     };
 
-    return (
-        <FrontendLayout>
-            <main>
+    const slide = heroSlides[activeSlide];
 
-                {/* Hero Section */}
-                <section className="relative isolate min-h-[680px] overflow-hidden bg-[#EAECDD] font-lato md:min-h-[640px]">
-                    <div
-                        className="absolute inset-0 z-0"
+    return (
+        <MotionConfig reducedMotion="user">
+            <FrontendLayout>
+                <Seo
+                    title="Ayurvedic Wellness & Herbal Personal Care"
+                    description="Discover natural Ayurvedic hair care, skin care, oral care, and herbal wellness essentials crafted with traditional botanicals at tijocity45."
+                    canonical="/"
+                    jsonLd={{
+                        '@context': 'https://schema.org',
+                        '@graph': [
+                            {
+                                '@type': 'Organization',
+                                name: 'tijocity45',
+                                url: typeof window !== 'undefined' ? window.location.origin : '',
+                                email: 'agp@tijocity45.net',
+                            },
+                            {
+                                '@type': 'WebSite',
+                                name: 'tijocity45',
+                                url: typeof window !== 'undefined' ? window.location.origin : '',
+                                potentialAction: {
+                                    '@type': 'SearchAction',
+                                    target: `${typeof window !== 'undefined' ? window.location.origin : ''}/products?q={search_term_string}`,
+                                    'query-input': 'required name=search_term_string',
+                                },
+                            },
+                        ],
+                    }}
+                />
+
+                <main className={`overflow-x-clip bg-[#FAF9F4] font-lato text-[#243B2D] ${cartItems.length > 0 ? 'pb-24' : ''}`}>
+                    {flash?.error && (
+                        <div role="alert" className="mx-auto max-w-7xl px-5 pt-4 lg:px-8">
+                            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                {flash.error}
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Visual-First Editorial Split Hero (Photo leads on mobile; airy alabaster canvas) */}
+                    <section
+                        className="relative bg-[#FAF9F4]"
                         role="region"
                         aria-roledescription="carousel"
-                        aria-label="Ayurvedic wellness highlights"
+                        aria-label="Featured Ayurvedic essentials"
                         onMouseEnter={() => setIsCarouselPaused(true)}
                         onMouseLeave={() => setIsCarouselPaused(false)}
                         onFocus={() => setIsCarouselPaused(true)}
@@ -94,281 +149,393 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                             }
                         }}
                     >
-                        {heroSlides.map((slide, index) => (
-                            <div
-                                key={slide.title}
-                                role="group"
-                                aria-roledescription="slide"
-                                aria-label={`${index + 1} of ${heroSlides.length}: ${slide.title}`}
-                                aria-hidden={index !== activeSlide}
-                                className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === activeSlide ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pb-10 pt-4 sm:gap-8 sm:px-5 sm:pb-14 sm:pt-8 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
+                            {/* Photo Frame — FIRST on mobile for immediate visual impact, RIGHT on desktop */}
+                            <motion.div
+                                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                                className="relative min-w-0 lg:order-2 lg:col-span-7"
                             >
-                                <img
-                                    src={slide.image}
-                                    alt={slide.alt}
-                                    className="h-full w-full object-cover object-[72%_center] md:object-center"
-                                    loading={index === 0 ? "eager" : "lazy"}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-[2.25rem] bg-[#E3E7D4] lg:block"
                                 />
-                            </div>
-                        ))}
-                        <div className="hero-banner-overlay absolute inset-0" />
-                        <div className="absolute right-5 top-5 z-20 flex items-center gap-1.5 rounded-full bg-[#193827]/25 px-3 py-2 backdrop-blur-sm md:right-10 md:top-8" aria-label="Choose banner slide">
-                            {heroSlides.map((slide, index) => (
-                                <button
-                                    key={slide.title}
-                                    type="button"
-                                    onClick={() => setActiveSlide(index)}
-                                    aria-label={`Show slide ${index + 1}: ${slide.title}`}
-                                    aria-current={index === activeSlide ? "true" : undefined}
-                                    className={`h-2 rounded-full transition-all ${index === activeSlide ? "w-6 bg-white" : "w-2 bg-white/65 hover:bg-white"}`}
-                                />
+                                <div className="relative overflow-hidden rounded-3xl border border-[#E2E5D9] bg-[#EAECDD] shadow-lg shadow-[#243B2D]/[0.08] lg:rounded-[2rem]">
+                                    <Link href={slide.href} className="relative block aspect-[4/3] w-full overflow-hidden sm:aspect-[16/11]">
+                                        <AnimatePresence mode="wait">
+                                            <motion.img
+                                                key={slide.label}
+                                                src={slide.image}
+                                                alt={slide.alt}
+                                                loading={activeSlide === 0 ? 'eager' : 'lazy'}
+                                                initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                                                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                                className="absolute inset-0 h-full w-full object-cover"
+                                            />
+                                        </AnimatePresence>
+                                    </Link>
+
+                                    <div className="flex items-center justify-between gap-3 border-t border-[#E8E5D9] bg-white px-4 py-3 sm:px-5 sm:py-3.5">
+                                        <Link href={slide.href} className="min-w-0 group" aria-live="polite">
+                                            <p className="truncate font-lora text-sm font-medium text-[#254C38] group-hover:underline sm:text-base">
+                                                {slide.label}
+                                            </p>
+                                            <p className="truncate text-[11px] text-[#697467] sm:text-xs">{slide.caption}</p>
+                                        </Link>
+
+                                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                                            <div className="flex items-center gap-1 pr-1">
+                                                {heroSlides.map((s, idx) => (
+                                                    <button
+                                                        key={s.label}
+                                                        type="button"
+                                                        onClick={() => setActiveSlide(idx)}
+                                                        aria-label={`Show slide ${idx + 1}: ${s.label}`}
+                                                        aria-current={idx === activeSlide ? 'true' : undefined}
+                                                        className={`h-1.5 rounded-full transition-all ${idx === activeSlide ? 'w-5 bg-[#254C38]' : 'w-1.5 bg-[#C9CEC4] hover:bg-[#899286]'}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={showPreviousSlide}
+                                                aria-label="Previous slide"
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D8C9] text-[#254C38] transition hover:bg-[#254C38] hover:text-white sm:h-9 sm:w-9"
+                                            >
+                                                <ChevronLeft size={15} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={showNextSlide}
+                                                aria-label="Next slide"
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D8C9] text-[#254C38] transition hover:bg-[#254C38] hover:text-white sm:h-9 sm:w-9"
+                                            >
+                                                <ChevronRight size={15} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
+
+                            {/* Copy & CTAs — crisp dark-forest serif on warm alabaster */}
+                            <motion.div
+                                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                                className="min-w-0 lg:order-1 lg:col-span-5"
+                            >
+                                <p className="inline-flex items-center gap-2 rounded-full bg-[#EAECDD] px-3 py-1 text-[11px] font-semibold text-[#254C38]">
+                                    <Leaf size={13} className="text-[#8B6838]" aria-hidden="true" />
+                                    Ayurvedic essentials from Odisha
+                                </p>
+
+                                <h1 className="mt-4 font-lora text-3xl font-medium leading-[1.15] tracking-tight text-[#254C38] sm:text-5xl lg:text-[3.25rem]">
+                                    Everyday wellness, rooted in whole herbs.
+                                </h1>
+
+                                <p className="mt-3 max-w-md text-sm leading-6 text-[#536155] sm:mt-4 sm:text-base sm:leading-7">
+                                    Hair oils, herbal shampoos, bathing bars, oral care, and digestion blends—with every botanical listed plainly.
+                                </p>
+
+                                <div className="mt-6 flex flex-wrap items-center gap-3">
+                                    <Link
+                                        href="/products"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#254C38] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#193827]"
+                                    >
+                                        Shop collection
+                                        <ArrowRight size={16} />
+                                    </Link>
+                                    <Link
+                                        href="/about"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#254C38]/25 bg-white px-5 py-3 text-sm font-medium text-[#254C38] transition hover:border-[#254C38]"
+                                    >
+                                        Our story
+                                    </Link>
+                                </div>
+
+                                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E8E5D9] pt-4 text-xs text-[#697467]">
+                                    <span><strong className="font-semibold text-[#254C38]">{freeThreshold > 0 ? formatCurrency(freeThreshold) : '₹499'}+</strong> free delivery</span>
+                                    <span><strong className="font-semibold text-[#254C38]">24 mo</strong> shelf life</span>
+                                    <span><strong className="font-semibold text-[#254C38]">1283-ISM(HR)</strong></span>
+                                </div>
+                            </motion.div>
+                        </div>
+                    </section>
+
+                    {/* Commitments Band */}
+                    <section className="border-y border-[#E8E5D9] bg-white">
+                        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:grid-cols-3 lg:px-8">
+                            {commitments.map(({ icon: Icon, title, desc }) => (
+                                <div key={title} className="flex items-start gap-3.5">
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0EFE5] text-[#254C38]">
+                                        <Icon size={19} />
+                                    </span>
+                                    <div>
+                                        <h2 className="text-sm font-semibold text-[#254C38]">{title}</h2>
+                                        <p className="mt-0.5 text-xs leading-5 text-[#697467]">{desc}</p>
+                                    </div>
+                                </div>
                             ))}
                         </div>
-                        <div className="absolute bottom-5 right-5 z-20 flex items-center gap-3 rounded-2xl bg-[#193827]/85 p-2.5 text-white shadow-lg backdrop-blur-sm md:bottom-8 md:right-10 md:p-3">
-                            <div className="hidden text-right drop-shadow-sm sm:block" aria-live="polite" aria-atomic="true">
-                                <p className="text-sm font-semibold">{heroSlides[activeSlide].title}</p>
-                                <p className="mt-1 text-xs text-white/90">{heroSlides[activeSlide].description}</p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={showPreviousSlide}
-                                aria-label="Previous banner slide"
-                                className="rounded-full bg-white p-2.5 text-[#254C38] shadow transition hover:bg-[#EAECDD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                            >
-                                <ChevronLeft size={18} />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={showNextSlide}
-                                aria-label="Next banner slide"
-                                className="rounded-full bg-white p-2.5 text-[#254C38] shadow transition hover:bg-[#EAECDD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                            >
-                                <ChevronRight size={18} />
-                            </button>
-                        </div>
-                    </div>
+                    </section>
 
-                    <div className="relative z-10 mx-auto flex min-h-[680px] max-w-7xl items-center px-5 py-16 md:min-h-[640px] lg:px-8">
-                        <div className="max-w-2xl font-lato">
-                            <div className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9B7847]">
-                                <span className="h-px w-8 bg-[#B58A51]" aria-hidden="true" />
-                                Tijo City 45 · Ayurvedic Wellness
-                            </div>
-
-                            <h1 className="max-w-2xl font-lora text-5xl font-medium leading-[1.12] tracking-[-0.035em] text-[#254C38] md:text-6xl lg:text-7xl">
-                                Everyday wellness,
-                                <span className="mt-1 block text-[#A47C45]">
-                                    rooted in nature.
-                                </span>
-                            </h1>
-
-                            <p className="mt-6 max-w-lg text-base leading-7 text-[#59675B] md:text-lg md:leading-8">
-                                Discover thoughtfully chosen Ayurvedic essentials for your daily rituals.
-                            </p>
-
-                            <div className="mt-8 flex flex-wrap items-center gap-5">
-                                <a
-                                    href="/products"
-                                    className="flex items-center gap-3 rounded-xl bg-[#254C38] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#193827]"
-                                >
-                                    Shop the collection <ArrowRight size={17} />
-                                </a>
-
-                                <a
-                                    href="/about"
-                                    className="flex items-center gap-2 text-sm font-semibold text-[#254C38] underline decoration-[#B58A51]/60 underline-offset-4 transition hover:text-[#A47C45]"
-                                >
-                                    Our Story
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Benefits */}
-                <section className="border-b border-[#E8E5D9] bg-white">
-                    <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 md:grid-cols-4 lg:px-8">
-                        {[
-                            { icon: Leaf, title: "Herbal Ingredients", desc: "Thoughtfully selected" },
-                            { icon: ShieldCheck, title: "Quality Assured", desc: "Quality you can trust" },
-                            { icon: Truck, title: "Easy Delivery", desc: "Across India" },
-                            { icon: ShoppingBag, title: "Secure Shopping", desc: "Safe checkout" },
-                        ].map((item) => (
-                            <div key={item.title} className="flex items-center gap-3">
-                                <item.icon className="shrink-0 text-[#9A8052]" size={25} />
-                                <div>
-                                    <h3 className="text-xs font-semibold md:text-sm">{item.title}</h3>
-                                    <p className="mt-1 text-[10px] text-gray-500 md:text-xs">{item.desc}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-
-                {/* Categories */}
-                <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-                    <div className="mb-10 flex items-end justify-between">
-                        <div>
-                            <p className="mb-3 text-xs font-semibold uppercase tracking-[3px] text-[#A47C45]">
-                                Explore Our Collection
-                            </p>
-                            <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-                                Shop by Category
-                            </h2>
-                            <p className="mt-3 text-sm text-gray-500">
-                                Discover products for your everyday wellness.
-                            </p>
-                        </div>
-                        <a href="/categories" className="hidden items-center gap-2 text-sm font-semibold text-[#254C38] sm:flex">
-                            View All <MoveRight size={17} />
-                        </a>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-                        {categories.map((category) => (
-                            <a href="/products" key={category.name} className="group">
-                                <div className="overflow-hidden rounded-2xl bg-[#EAECDD]">
-                                    <img
-                                        src={category.image}
-                                        alt={category.name}
-                                        className="h-44 w-full object-cover transition duration-700 group-hover:scale-110 md:h-64"
-                                    />
-                                </div>
-                                <h3 className="mt-4 text-base font-semibold text-[#254C38] md:text-lg">
-                                    {category.name}
-                                </h3>
-                                <p className="mt-1 text-xs text-gray-500">{category.desc}</p>
-                            </a>
-                        ))}
-                    </div>
-                </section>
-
-                {/* Best Sellers */}
-                <section className="bg-[#F0EFE5] py-20">
-                    <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                        <div className="mb-10 flex items-end justify-between">
+                    {/* Categories */}
+                    <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8 lg:py-22">
+                        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                             <div>
-                                <p className="mb-3 text-xs font-semibold uppercase tracking-[3px] text-[#A47C45]">
-                                    Customer Favorites
-                                </p>
-                                <h2 className="text-3xl font-medium md:text-4xl">
-                                    Our Best Sellers
+                                <p className="text-xs font-semibold text-[#8B6838]">Collections</p>
+                                <h2 className="mt-2 font-lora text-3xl font-medium tracking-tight text-[#254C38] sm:text-4xl">
+                                    Shop by category
                                 </h2>
-                                <p className="mt-3 text-sm text-gray-500">
-                                    Explore our popular herbal collections.
-                                </p>
                             </div>
-                            <a href="/products" className="hidden items-center gap-2 text-sm font-semibold text-[#254C38] sm:flex">
-                                Shop All <MoveRight size={17} />
-                            </a>
+                            <Link
+                                href="/categories"
+                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#254C38] transition hover:text-[#8B6838]"
+                            >
+                                View all categories <ArrowUpRight size={16} />
+                            </Link>
                         </div>
 
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-                        {products.map((product) => (
-                            <div key={product.name} className="group overflow-hidden rounded-2xl bg-white">
-                                <div className="relative overflow-hidden bg-[#F6F5EF]">
-                                    <Link href={route('products.show', product.slug)} className="block">
+                        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+                            {categories.map((category) => (
+                                <Link
+                                    href="/categories"
+                                    key={category.name}
+                                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#E8E5D9] bg-white p-3 transition hover:-translate-y-1 hover:border-[#254C38]/30 hover:shadow-lg hover:shadow-[#243B2D]/[0.06] sm:p-4"
+                                >
+                                    <div className="overflow-hidden rounded-xl bg-[#F0EFE5] p-2 sm:p-3">
                                         <img
-                                            src={product.image}
-                                            alt={product.name}
-                                            className="h-48 w-full object-cover transition duration-500 group-hover:scale-105 md:h-72"
+                                            src={category.image}
+                                            alt={category.name}
+                                            loading="lazy"
+                                            className="h-36 w-full object-contain transition duration-500 group-hover:scale-105 sm:h-48"
                                         />
-                                    </Link>
-                                    <span className="absolute left-3 top-3 rounded-full bg-[#254C38] px-3 py-1 text-[9px] font-semibold tracking-wider text-white">
-                                        {product.tag}
-                                    </span>
-                                    <button className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-sm">
-                                        <Heart size={16} />
-                                    </button>
+                                    </div>
+                                    <div className="mt-4 flex flex-1 flex-col">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h3 className="font-lora text-base font-medium text-[#254C38] sm:text-lg">
+                                                {category.name}
+                                            </h3>
+                                            <ArrowUpRight size={15} className="shrink-0 text-[#8B6838] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                        </div>
+                                        <p className="mt-1 hidden text-xs leading-5 text-[#697467] sm:block">
+                                            {category.desc}
+                                        </p>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* Best Sellers */}
+                    <section className="bg-[#F0EFE5] py-14 lg:py-22">
+                        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+                            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                                <div>
+                                    <p className="text-xs font-semibold text-[#8B6838]">Popular picks</p>
+                                    <h2 className="mt-2 font-lora text-3xl font-medium tracking-tight text-[#254C38] sm:text-4xl">
+                                        Customer favorites
+                                    </h2>
+                                    <p className="mt-2 text-sm text-[#697467]">
+                                        Formulated for consistent morning and evening care.
+                                    </p>
                                 </div>
+                                <Link
+                                    href="/products"
+                                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#254C38] transition hover:text-[#8B6838]"
+                                >
+                                    Shop all products <ArrowUpRight size={16} />
+                                </Link>
+                            </div>
 
-                                    <div className="p-3 md:p-5">
-                                        <div className="mb-2 flex items-center gap-1 text-xs text-[#B58A51]">
-                                            <Star size={12} fill="currentColor" />
-                                            {product.rating}
-                                        </div>
+                            <div className="mt-8 grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+                                {products.map((product) => {
+                                    const wishlisted = isWishlisted(product.id);
+                                    const hasDiscount = product.oldPrice && Number(product.oldPrice) > Number(product.price);
+                                    const discountPct = hasDiscount
+                                        ? Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)
+                                        : 0;
 
-                                        <h3 className="font-semibold text-[#254C38]">
-                                            <Link href={route('products.show', product.slug)} className="hover:underline">{product.name}</Link>
-                                        </h3>
-                                        <p className="mt-1 text-xs text-gray-500">{product.subtitle}</p>
+                                    return (
+                                        <article
+                                            key={product.id || product.name}
+                                            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E5D9] bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-[#243B2D]/[0.07]"
+                                        >
+                                            <div className="relative overflow-hidden bg-[#FAF9F4] p-2 sm:p-4">
+                                                <Link href={route('products.show', product.slug)} className="block">
+                                                    <img
+                                                        src={product.image}
+                                                        alt={product.name}
+                                                        loading="lazy"
+                                                        className="h-40 w-full object-contain transition duration-500 group-hover:scale-105 sm:h-56"
+                                                    />
+                                                </Link>
 
-                                        <div className="mt-3 flex items-center gap-2">
-                                            <span className="font-bold">₹{product.price}</span>
-                                            <span className="text-xs text-gray-400 line-through">
-                                                ₹{product.oldPrice}
-                                            </span>
-                                        </div>
+                                                <div className="absolute left-2.5 top-2.5 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
+                                                    {discountPct > 0 ? (
+                                                        <span className="rounded-full bg-[#254C38] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                                                            {discountPct}% off
+                                                        </span>
+                                                    ) : (
+                                                        product.tag && (
+                                                            <span className="truncate rounded-full bg-[#254C38] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                                                                {product.tag}
+                                                            </span>
+                                                        )
+                                                    )}
+                                                </div>
 
-                                    <CartQuantityControl
-                                        productName={product.name}
-                                        quantity={quantityFor(product.id)}
-                                        stock={product.stock}
-                                        onAdd={() => addItem(product)}
-                                        onChange={(nextQuantity) => setProductQuantity(product.id, nextQuantity)}
-                                        className="rounded-full"
-                                    />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleWishlist(product)}
+                                                    aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                                                    aria-pressed={wishlisted}
+                                                    className={`absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition ${wishlisted ? 'bg-[#254C38] text-white' : 'bg-white text-[#254C38] hover:bg-[#EAECDD]'}`}
+                                                >
+                                                    <Heart size={15} fill={wishlisted ? 'currentColor' : 'none'} />
+                                                </button>
+                                            </div>
+
+                                            <div className="flex flex-1 flex-col p-3 sm:p-5">
+                                                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8B6838]">
+                                                    {product.category}
+                                                </p>
+
+                                                <h3 className="mt-1.5 line-clamp-2 min-h-[2.6rem] font-lora text-sm font-medium leading-snug text-[#254C38] sm:min-h-[2.9rem] sm:text-base">
+                                                    <Link href={route('products.show', product.slug)} className="hover:underline">
+                                                        {product.name}
+                                                    </Link>
+                                                </h3>
+
+                                                {product.netQuantity && (
+                                                    <p className="mt-1 text-xs text-[#697467]">
+                                                        {product.netQuantity} {product.unit}
+                                                    </p>
+                                                )}
+
+                                                <div className="mt-auto pt-3">
+                                                    <div className="flex items-baseline gap-2">
+                                                        <span className="text-base font-bold text-[#243B2D]">
+                                                            {formatCurrency(product.price)}
+                                                        </span>
+                                                        {hasDiscount && (
+                                                            <span className="text-xs text-[#899286] line-through">
+                                                                {formatCurrency(product.oldPrice)}
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <CartQuantityControl
+                                                        productName={product.name}
+                                                        quantity={quantityFor(product.id)}
+                                                        stock={product.stock}
+                                                        onAdd={() => addItem(product)}
+                                                        onChange={(nextQuantity) => setProductQuantity(product.id, nextQuantity)}
+                                                        className="rounded-full"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Editorial Brand Feature */}
+                    <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8 lg:py-22">
+                        <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-[#254C38] p-6 text-white sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
+                            <div className="overflow-hidden rounded-2xl bg-[#EAECDD] lg:col-span-6">
+                                <img
+                                    src="/homepage/story_image.png"
+                                    alt="Traditional Ayurvedic herbs arranged with ingredient labels"
+                                    loading="lazy"
+                                    className="block aspect-square w-full object-cover"
+                                />
+                            </div>
+
+                            <div className="lg:col-span-6">
+                                <p className="text-xs font-medium text-[#D4B77F]">Behind the label</p>
+                                <h2 className="mt-3 font-lora text-3xl font-medium leading-tight sm:text-4xl">
+                                    Crafted in Odisha, measured in exact gram weights.
+                                </h2>
+                                <p className="mt-4 max-w-lg text-sm leading-7 text-white/75 sm:text-base sm:leading-8">
+                                    Explore how we source whole herbs, maintain license 1283-ISM(HR), and disclose every botanical printed on our jars and bottles.
+                                </p>
+                                <div className="mt-7 flex flex-wrap gap-3">
+                                    <Link
+                                        href="/about"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#D4B77F] px-7 py-3.5 text-sm font-semibold text-[#192E22] transition hover:bg-white"
+                                    >
+                                        Read our story <ArrowRight size={16} />
+                                    </Link>
+                                    <Link
+                                        href="/track-order"
+                                        className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-sm font-medium text-white transition hover:border-white hover:bg-white/10"
+                                    >
+                                        Track an order
+                                    </Link>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+                        </div>
+                    </section>
 
-                {/* Brand Story */}
-                <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 font-lato md:grid-cols-2 lg:px-8 lg:py-24">
-                    <div className="overflow-hidden rounded-[30px]">
-                        <img
-                            src="/homepage/story_image.png"
-                            alt="Natural herbs and ingredients"
-                            className="block h-auto w-full"
-                        />
-                    </div>
+                    {/* Newsletter */}
+                    <section className="border-t border-[#E8E5D9] bg-[#F0EFE5] px-5 py-16 text-center">
+                        <div className="mx-auto max-w-xl">
+                            <Leaf className="mx-auto mb-3 text-[#8B6838]" size={26} />
+                            <h2 className="font-lora text-3xl font-medium text-[#254C38] sm:text-4xl">
+                                Stay in the loop
+                            </h2>
+                            <p className="mt-3 text-sm leading-7 text-[#697467]">
+                                Updates on restocks, seasonal formulations, and store announcements.
+                            </p>
+                            <form
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    if (!newsletterEmail.trim()) {
+                                        setNewsletterNotice('Please enter your email address.');
+                                        return;
+                                    }
+                                    setNewsletterNotice("Email updates aren't open yet. Reach us anytime at agp@tijocity45.net.");
+                                }}
+                                className="mx-auto mt-7 flex max-w-md flex-col gap-3 sm:flex-row"
+                            >
+                                <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+                                <input
+                                    id="newsletter-email"
+                                    name="email"
+                                    type="email"
+                                    value={newsletterEmail}
+                                    onChange={(event) => {
+                                        setNewsletterEmail(event.target.value);
+                                        if (newsletterNotice) setNewsletterNotice('');
+                                    }}
+                                    placeholder="Enter your email address"
+                                    autoComplete="email"
+                                    className="min-w-0 flex-1 rounded-full border border-[#D8D8C9] bg-white px-5 py-3.5 text-sm text-[#243B2D] outline-none placeholder:text-[#899286] focus:border-[#254C38]"
+                                />
+                                <button
+                                    type="submit"
+                                    className="shrink-0 rounded-full bg-[#254C38] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#193827]"
+                                >
+                                    Subscribe
+                                </button>
+                            </form>
+                            {newsletterNotice && (
+                                <p role="status" className="mx-auto mt-3 max-w-md text-xs text-[#536155]">
+                                    {newsletterNotice}
+                                </p>
+                            )}
+                        </div>
+                    </section>
+                </main>
 
-                    <div className="md:pl-10">
-                        <p className="mb-4 text-xs font-semibold uppercase tracking-[3px] text-[#A47C45]">
-                            Our Philosophy
-                        </p>
-                        <h2 className="font-lora text-4xl font-medium leading-tight text-[#254C38] md:text-5xl">
-                            Inspired by nature,
-                            <span className="block text-[#A47C45]">
-                                rooted in Ayurveda.
-                            </span>
-                        </h2>
-                        <p className="mt-6 text-sm leading-8 text-gray-600">
-                            Ayurveda carries a beautiful tradition of understanding
-                            nature and everyday wellness. We bring this inspiration
-                            into thoughtfully selected products made for modern living.
-                        </p>
-                        <a href="/about" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#254C38] px-8 py-4 text-sm font-medium text-white transition hover:bg-[#193827]">
-                            Discover Our Story <ArrowRight size={17} />
-                        </a>
-                    </div>
-                </section>
-
-                {/* Newsletter */}
-                <section className="bg-[#254C38] px-5 py-16 text-center text-white">
-                    <Leaf className="mx-auto mb-4 text-[#D4B77F]" size={30} />
-                    <h2 className="text-3xl font-medium md:text-4xl">
-                        A Little More Nature in Your Life
-                    </h2>
-                    <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-white/70">
-                        Subscribe to receive updates about our latest products,
-                        collections and special offers.
-                    </p>
-                    <form className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-                        <input
-                            type="email"
-                            placeholder="Enter your email address"
-                            className="min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-6 py-4 text-sm text-white outline-none placeholder:text-white/50"
-                        />
-                        <button type="button" className="rounded-full bg-[#D4B77F] px-7 py-4 text-sm font-semibold text-[#254C38] hover:bg-white">
-                            Subscribe
-                        </button>
-                    </form>
-                </section>
-
-            </main>
-        </FrontendLayout>
+                <FloatingCheckoutBar showItems showCartLink inputId="home-floating-promo" />
+            </FrontendLayout>
+        </MotionConfig>
     );
 }

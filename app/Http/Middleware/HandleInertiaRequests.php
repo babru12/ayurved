@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use App\Models\StoreSetting;
 use App\Services\CouponService;
 use Inertia\Middleware;
 
@@ -32,10 +33,15 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'app' => [
+                'name' => config('app.name', 'tijocity45'),
+                'url' => rtrim(url('/'), '/'),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],
             'cart' => fn () => $this->cartData($request),
+            'shipping' => fn () => StoreSetting::shippingConfig(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

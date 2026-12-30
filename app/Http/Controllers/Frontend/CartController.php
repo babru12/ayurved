@@ -16,9 +16,42 @@ class CartController extends Controller
 {
     public function index(Request $request, CartService $cartService): Response
     {
-        $cartService->addPendingItem($request, $request->user());
+        $user = $request->user();
+        $cartService->addPendingItem($request, $user);
 
-        return Inertia::render('frontend/cart/Cart');
+        $cart = $user->cart()->with('items.product:id,category_id')->first();
+        $cartProductIds = $cart?->items->pluck('product_id')->all() ?? [];
+        $cartCategoryIds = $cart?->items->pluck('product.category_id')->filter()->unique()->values()->all() ?? [];
+
+        $relatedProducts = Product::query()
+            ->with('category')
+            ->where('is_active', true)
+            ->where('stock', '>', 0)
+            ->when($cartProductIds !== [], fn ($query) => $query->whereNotIn('id', $cartProductIds))
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->get()
+            ->sortByDesc(fn (Product $product) => in_array($product->category_id, $cartCategoryIds, true) ? 1 : 0)
+            ->take(4)
+            ->values()
+            ->map(fn (Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'subtitle' => $product->subtitle,
+                'category' => $product->category?->name ?? 'Herbal Wellness',
+                'price' => (float) $product->price,
+                'oldPrice' => $product->compare_at_price ? (float) $product->compare_at_price : null,
+                'netQuantity' => $product->net_quantity ? (float) $product->net_quantity : null,
+                'unit' => $product->unit,
+                'stock' => (int) $product->stock,
+                'tag' => $product->tag,
+                'image' => $this->imageUrl($product->image),
+            ]);
+
+        return Inertia::render('frontend/cart/Cart', [
+            'relatedProducts' => $relatedProducts,
+        ]);
     }
 
     public function store(Request $request, CartService $cartService): RedirectResponse
@@ -93,9 +126,11 @@ class CartController extends Controller
 
     public function clear(Request $request): RedirectResponse
     {
-        $cart = $request->user()->cart;
-        $cart?->items()->delete();
-        $cart?->update(['coupon_id' => null]);
+        $cart = $request->user()->cart()->first();
+        if ($cart) {
+            $cart->items()->delete();
+            $cart->newQuery()->whereKey($cart->id)->update(['coupon_id' => null]);
+        }
 
         return back();
     }
@@ -115,7 +150,7 @@ class CartController extends Controller
 
     public function removeCoupon(Request $request): RedirectResponse
     {
-        $request->user()->cart?->update(['coupon_id' => null]);
+        $request->user()->cart()->update(['coupon_id' => null]);
 
         return back()->with('success', 'Coupon removed.');
     }
@@ -123,5 +158,24 @@ class CartController extends Controller
     private function authorizeCartItem(Request $request, CartItem $cartItem): void
     {
         abort_unless($cartItem->cart()->where('user_id', $request->user()->id)->exists(), 404);
+    }
+
+    private function imageUrl(?string $path): ?string
+    {
+        if (! filled($path)) {
+            return null;
+        }
+
+        $host = parse_url($path, PHP_URL_HOST);
+        $urlPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return $path;
+        }
+
+        if (str_starts_with($urlPath, '/storage/')) {
+            return $urlPath;
+        }
+
+        return $host ? $path : '/storage/'.ltrim($urlPath, '/');
     }
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { Heart, House, MapPin, PackageCheck, Settings, UserRound } from 'lucide-react';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
@@ -13,6 +14,14 @@ const sections = [
 
 export default function AccountLayout({ active, title, description, children }) {
     const user = usePage().props.auth?.user;
+    const navRef = useRef(null);
+
+    useEffect(() => {
+        const activeLink = navRef.current?.querySelector('[aria-current="page"]');
+        if (activeLink && typeof activeLink.scrollIntoView === 'function') {
+            activeLink.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+        }
+    }, [active]);
 
     return (
         <FrontendLayout>
@@ -30,7 +39,7 @@ export default function AccountLayout({ active, title, description, children }) 
                 </header>
 
                 <div className="mt-8 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-                    <nav aria-label="Account sections" className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#E8E5D9] lg:bg-white lg:p-3 lg:pb-3">
+                    <nav ref={navRef} aria-label="Account sections" className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#E8E5D9] lg:bg-white lg:p-3 lg:pb-3">
                         {sections.map(({ key, label, href, icon: Icon }) => (
                             <Link
                                 key={key}

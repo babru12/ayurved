@@ -34,13 +34,14 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
-
-    Route::get('auth/google', [GoogleAuthController::class, 'redirect'])
-        ->name('auth.google');
-
-    Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
-        ->name('auth.google.callback');
 });
+
+// Keep Google OAuth outside guest middleware so cancelled/callback requests never trigger guest -> /dashboard redirects.
+Route::get('auth/google', [GoogleAuthController::class, 'redirect'])
+    ->name('auth.google');
+
+Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
+    ->name('auth.google.callback');
 
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)

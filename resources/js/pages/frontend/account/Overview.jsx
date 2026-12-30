@@ -9,7 +9,7 @@ export default function Overview({ addressCount = 0 }) {
         { title: 'Profile details', description: 'Review and update your contact information.', href: 'account.profile', icon: UserRound },
         { title: 'Saved addresses', description: `${addressCount} ${addressCount === 1 ? 'address' : 'addresses'} saved to your account.`, href: 'account.addresses.index', icon: MapPin },
         { title: 'Your orders', description: 'Check the status of your purchases.', href: 'account.orders', icon: PackageCheck },
-        { title: 'Shopping bag', description: `${cart?.count || 0} items in your cart.`, href: 'cart.index', icon: ShoppingBag },
+        { title: 'Shopping cart', description: `${cart?.count || 0} items in your cart.`, href: 'cart.index', icon: ShoppingBag },
     ];
 
     return (
@@ -32,8 +32,8 @@ export default function Overview({ addressCount = 0 }) {
             <div className="mt-5 rounded-2xl border border-[#E8E5D9] bg-white p-5 sm:p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9B7847]">Account information</p>
                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div><dt className="text-xs text-[#697467]">Name</dt><dd className="mt-1 text-sm font-medium text-[#254C38]">{user?.name}</dd></div>
-                    <div><dt className="text-xs text-[#697467]">Email</dt><dd className="mt-1 text-sm font-medium text-[#254C38]">{user?.email}</dd></div>
+                    <div className="min-w-0"><dt className="text-xs text-[#697467]">Name</dt><dd className="mt-1 break-words text-sm font-medium text-[#254C38]">{user?.name}</dd></div>
+                    <div className="min-w-0"><dt className="text-xs text-[#697467]">Email</dt><dd className="mt-1 break-all text-sm font-medium text-[#254C38]">{user?.email}</dd></div>
                 </dl>
             </div>
         </AccountLayout>

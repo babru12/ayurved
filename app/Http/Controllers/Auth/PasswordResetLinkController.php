@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PasswordResetLinkController extends Controller
 {
@@ -29,18 +31,31 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'email' => 'required|email',
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email', ''))),
         ]);
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
 
-        if ($status == Password::RESET_LINK_SENT) {
+        try {
+            $status = Password::sendResetLink($validated);
+        } catch (TransportExceptionInterface|\Throwable $e) {
+            Log::error('Password reset email failed to send.', [
+                'email' => $validated['email'],
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'error' => $e->getMessage(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'email' => ['We could not send the reset email right now. Please try again in a moment or contact agp@tijocity45.net.'],
+            ]);
+        }
+
+        if ($status === Password::RESET_LINK_SENT) {
             return back()->with('status', __($status));
         }
 

@@ -48,6 +48,35 @@ class HomeController extends Controller
         return Inertia::render('frontend/home/Home', [
             'categories' => $categories,
             'bestSellers' => $products,
+        ])->withViewData([
+            'seo' => [
+                'title' => 'Ayurvedic Wellness & Herbal Personal Care',
+                'description' => 'Discover natural Ayurvedic hair care, skin care, oral care, and herbal wellness essentials crafted with traditional botanicals at tijocity45.',
+                'canonical' => url('/'),
+                'type' => 'website',
+                'jsonLd' => [
+                    '@context' => 'https://schema.org',
+                    '@graph' => [
+                        [
+                            '@type' => 'Organization',
+                            'name' => 'tijocity45',
+                            'url' => url('/'),
+                            'email' => 'agp@tijocity45.net',
+                            'logo' => asset('logo/logo3.webp'),
+                        ],
+                        [
+                            '@type' => 'WebSite',
+                            'name' => 'tijocity45',
+                            'url' => url('/'),
+                            'potentialAction' => [
+                                '@type' => 'SearchAction',
+                                'target' => url('/products').'?q={search_term_string}',
+                                'query-input' => 'required name=search_term_string',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
         ]);
     }
 

@@ -1,4 +1,6 @@
-import { Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import SignOutModal from '@/components/common/SignOutModal';
 import {
     ExternalLink,
     FolderTree,
@@ -7,7 +9,9 @@ import {
     LogOut,
     Mail,
     Package,
+    ShoppingBag,
     TicketPercent,
+    Truck,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +33,13 @@ const navGroups = [
         ],
     },
     {
+        label: 'Fulfillment',
+        items: [
+            { title: 'Orders', href: '/admin/orders', icon: ShoppingBag },
+            { title: 'Delivery & Ekart', href: '/admin/delivery-partners', icon: Truck },
+        ],
+    },
+    {
         label: 'Support',
         items: [
             { title: 'Contact Messages', href: '/admin/contact-messages', icon: Mail },
@@ -39,6 +50,18 @@ const navGroups = [
 export function AdminSidebarContent({ onNavigate }) {
     const { url, props } = usePage();
     const user = props?.auth?.user;
+    const [confirmSignOut, setConfirmSignOut] = useState(false);
+    const [signingOut, setSigningOut] = useState(false);
+
+    const handleSignOut = () => {
+        setSigningOut(true);
+        router.post(route('logout'), {}, {
+            onFinish: () => {
+                setSigningOut(false);
+                setConfirmSignOut(false);
+            },
+        });
+    };
 
     const isActive = (href, exact = false) => {
         const cleanUrl = url.split('?')[0];
@@ -59,7 +82,7 @@ export function AdminSidebarContent({ onNavigate }) {
                     <Leaf className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                    <p className="truncate font-lora text-base font-semibold text-primary">AyurVeda</p>
+                    <p className="truncate font-lora text-base font-semibold text-primary">tijocity45</p>
                     <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                         Admin Console
                     </p>
@@ -136,16 +159,22 @@ export function AdminSidebarContent({ onNavigate }) {
                     </div>
                 </div>
 
-                <Link
-                    href={route('logout')}
-                    method="post"
-                    as="button"
+                <button
+                    type="button"
+                    onClick={() => setConfirmSignOut(true)}
                     className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                 >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign out
-                </Link>
+                </button>
             </div>
+
+            <SignOutModal
+                show={confirmSignOut}
+                onClose={() => setConfirmSignOut(false)}
+                onConfirm={handleSignOut}
+                processing={signingOut}
+            />
         </div>
     );
 }

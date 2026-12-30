@@ -1,7 +1,6 @@
 import InputError from '@/components/InputError';
 import InputLabel from '@/components/InputLabel';
-import PrimaryButton from '@/components/PrimaryButton';
-import TextInput from '@/components/TextInput';
+import PasswordInput from '@/components/common/PasswordInput';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { useRef } from 'react';
@@ -64,15 +63,15 @@ export default function UpdatePasswordForm({ className = '' }) {
                         value="Current Password"
                     />
 
-                    <TextInput
+                    <PasswordInput
                         id="current_password"
                         ref={currentPasswordInput}
                         value={data.current_password}
                         onChange={(e) =>
                             setData('current_password', e.target.value)
                         }
-                        type="password"
-                        className="mt-1 block h-12 w-full px-4"
+                        wrapperClassName="mt-2"
+                        className="block h-12 w-full rounded-xl border border-[#D8D8C9] bg-white px-4 text-sm text-[#243B2D] outline-none transition focus:border-[#254C38] focus:ring-2 focus:ring-[#254C38]/10"
                         autoComplete="current-password"
                     />
 
@@ -85,13 +84,13 @@ export default function UpdatePasswordForm({ className = '' }) {
                 <div>
                     <InputLabel htmlFor="password" value="New Password" />
 
-                    <TextInput
+                    <PasswordInput
                         id="password"
                         ref={passwordInput}
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        type="password"
-                        className="mt-1 block h-12 w-full px-4"
+                        wrapperClassName="mt-2"
+                        className="block h-12 w-full rounded-xl border border-[#D8D8C9] bg-white px-4 text-sm text-[#243B2D] outline-none transition focus:border-[#254C38] focus:ring-2 focus:ring-[#254C38]/10"
                         autoComplete="new-password"
                     />
 
@@ -104,14 +103,14 @@ export default function UpdatePasswordForm({ className = '' }) {
                         value="Confirm Password"
                     />
 
-                    <TextInput
+                    <PasswordInput
                         id="password_confirmation"
                         value={data.password_confirmation}
                         onChange={(e) =>
                             setData('password_confirmation', e.target.value)
                         }
-                        type="password"
-                        className="mt-1 block h-12 w-full px-4"
+                        wrapperClassName="mt-2"
+                        className="block h-12 w-full rounded-xl border border-[#D8D8C9] bg-white px-4 text-sm text-[#243B2D] outline-none transition focus:border-[#254C38] focus:ring-2 focus:ring-[#254C38]/10"
                         autoComplete="new-password"
                     />
 
@@ -122,7 +121,13 @@ export default function UpdatePasswordForm({ className = '' }) {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="rounded-full bg-[#254C38] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#193827] disabled:opacity-50"
+                    >
+                        {processing ? 'Saving…' : 'Save password'}
+                    </button>
 
                     <Transition
                         show={recentlySuccessful}

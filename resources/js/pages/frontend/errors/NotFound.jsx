@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowRight, Compass, Leaf, Search, ShoppingBag } from 'lucide-react';
 import Breadcrumb from '@/components/common/Breadcrumb';
+import Seo from '@/components/common/Seo';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 
 const quickLinks = [
@@ -13,7 +14,11 @@ const quickLinks = [
 export default function NotFound() {
     return (
         <FrontendLayout>
-            <Head title="Page Not Found" />
+            <Seo
+                title="Page Not Found"
+                description="The requested page could not be found on tijocity45."
+                robots="noindex,nofollow"
+            />
 
             <main className="mx-auto min-h-[65vh] max-w-7xl px-5 py-10 lg:px-8 lg:py-16">
                 <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: '404 Not Found' }]} />

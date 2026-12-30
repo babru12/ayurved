@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,8 +20,10 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        GoogleAuthController::rememberIntendedFromReferer($request);
+
         return Inertia::render('Auth/Register');
     }
 
@@ -29,7 +32,7 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, CartService $cartService): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -46,7 +49,9 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+        $request->session()->regenerate();
+        $cartService->addPendingItem($request, $user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->intended(route('home', absolute: false));
     }
 }

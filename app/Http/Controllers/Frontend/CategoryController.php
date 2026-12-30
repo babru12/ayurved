@@ -47,6 +47,13 @@ class CategoryController extends Controller
         return Inertia::render('frontend/categories/CategoryProducts', [
             'categories' => $categories,
             'products' => $products,
+        ])->withViewData([
+            'seo' => [
+                'title' => 'Categories',
+                'description' => 'Explore Ayurvedic hair care, skin care, oral care, and herbal wellness collections by category at tijocity45.',
+                'canonical' => route('categories.index'),
+                'type' => 'website',
+            ],
         ]);
     }
 }

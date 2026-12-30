@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowLeft, Check, Image as ImageIcon } from 'lucide-react';
+import Seo from '@/components/common/Seo';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 import CartQuantityControl from '@/components/frontend/CartQuantityControl';
+import PincodeChecker from '@/components/common/PincodeChecker';
 import useCart from '@/hooks/useCart';
 import { formatCurrency } from '@/utils/currency';
 
@@ -17,9 +19,50 @@ export default function ProductDetails({ product }) {
     const [selectedImageId, setSelectedImageId] = useState(primaryImage?.id);
     const selectedImage = images.find((image) => image.id === selectedImageId) || primaryImage;
 
+    const seoDescription = (product.description || product.subtitle || `Buy ${product.name} online at tijocity45.`).slice(0, 158);
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const productUrl = `${origin}/products/${product.slug}`;
+    const absoluteImg = product.image && !/^https?:\/\//i.test(product.image) ? `${origin}${product.image}` : product.image;
+
     return (
         <FrontendLayout>
-            <Head title={product.name} />
+            <Seo
+                title={product.name}
+                description={seoDescription}
+                canonical={`/products/${product.slug}`}
+                image={product.image || '/herobanner/banner.webp'}
+                type="product"
+                jsonLd={{
+                    '@context': 'https://schema.org',
+                    '@graph': [
+                        {
+                            '@type': 'Product',
+                            name: product.name,
+                            description: seoDescription,
+                            image: absoluteImg ? [absoluteImg] : [],
+                            brand: { '@type': 'Brand', name: 'tijocity45' },
+                            category: product.category,
+                            offers: {
+                                '@type': 'Offer',
+                                url: productUrl,
+                                priceCurrency: 'INR',
+                                price: Number(product.price).toFixed(2),
+                                availability: product.stock > 0
+                                    ? 'https://schema.org/InStock'
+                                    : 'https://schema.org/OutOfStock',
+                            },
+                        },
+                        {
+                            '@type': 'BreadcrumbList',
+                            itemListElement: [
+                                { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+                                { '@type': 'ListItem', position: 2, name: 'Products', item: `${origin}/products` },
+                                { '@type': 'ListItem', position: 3, name: product.name, item: productUrl },
+                            ],
+                        },
+                    ],
+                }}
+            />
             <main className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-12">
                 <Link href={route('products.index')} className="inline-flex items-center gap-2 text-sm font-medium text-[#536155] hover:text-[#254C38]">
                     <ArrowLeft size={16} /> Back to products
@@ -80,6 +123,12 @@ export default function ProductDetails({ product }) {
                             onAdd={() => addItem(product)}
                             onChange={(nextQuantity) => setProductQuantity(product.id, nextQuantity)}
                             className="max-w-sm"
+                        />
+
+                        <PincodeChecker
+                            invoiceAmount={product.price}
+                            weightGrams={product.weight_grams || 250}
+                            className="mt-6 max-w-md"
                         />
 
                         {product.description && <p className="mt-7 whitespace-pre-line leading-7 text-[#536155]">{product.description}</p>}

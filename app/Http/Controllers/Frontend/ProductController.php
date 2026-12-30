@@ -32,6 +32,7 @@ class ProductController extends Controller
                 'oldPrice' => $product->compare_at_price ? (float) $product->compare_at_price : null,
                 'netQuantity' => $product->net_quantity ? (float) $product->net_quantity : null,
                 'unit' => $product->unit,
+                'weight_grams' => $product->weight_grams ?: 250,
                 'stock' => (int) $product->stock,
                 'tag' => $product->tag,
                 'image' => $this->imageUrl($product->image),
@@ -48,6 +49,13 @@ class ProductController extends Controller
         return Inertia::render('frontend/products/ProductList', [
             'products' => $products,
             'categories' => ['All Products', ...$categories],
+        ])->withViewData([
+            'seo' => [
+                'title' => 'Shop Ayurvedic Products',
+                'description' => 'Browse all natural Ayurvedic hair oils, herbal shampoos, soaps, scrubs, oral care, and digestion powders at tijocity45.',
+                'canonical' => route('products.index'),
+                'type' => 'website',
+            ],
         ]);
     }
 
@@ -74,6 +82,11 @@ class ProductController extends Controller
             ]]);
         }
 
+        $canonical = route('products.show', $product->slug);
+        $rawDescription = trim(strip_tags((string) ($product->description ?: $product->subtitle)));
+        $seoDescription = mb_strimwidth($rawDescription ?: "Buy {$product->name} online at tijocity45.", 0, 158, '...');
+        $seoImage = $this->imageUrl($product->image);
+
         return Inertia::render('frontend/products/ProductDetails', [
             'product' => [
                 'id' => $product->id,
@@ -89,10 +102,50 @@ class ProductController extends Controller
                 'oldPrice' => $product->compare_at_price ? (float) $product->compare_at_price : null,
                 'netQuantity' => $product->net_quantity ? (float) $product->net_quantity : null,
                 'unit' => $product->unit,
+                'weight_grams' => $product->weight_grams ?: 250,
                 'stock' => (int) $product->stock,
                 'tag' => $product->tag,
-                'image' => $this->imageUrl($product->image),
+                'image' => $seoImage,
                 'images' => $images,
+            ],
+        ])->withViewData([
+            'seo' => [
+                'title' => $product->name,
+                'description' => $seoDescription,
+                'canonical' => $canonical,
+                'type' => 'product',
+                'image' => $seoImage ? url($seoImage) : asset('herobanner/banner.webp'),
+                'jsonLd' => [
+                    '@context' => 'https://schema.org',
+                    '@graph' => [
+                        [
+                            '@type' => 'Product',
+                            'name' => $product->name,
+                            'description' => $seoDescription,
+                            'sku' => $product->sku,
+                            'image' => $seoImage ? [url($seoImage)] : [],
+                            'brand' => ['@type' => 'Brand', 'name' => 'tijocity45'],
+                            'category' => $product->category?->name ?? 'Herbal Wellness',
+                            'offers' => [
+                                '@type' => 'Offer',
+                                'url' => $canonical,
+                                'priceCurrency' => 'INR',
+                                'price' => number_format((float) $product->price, 2, '.', ''),
+                                'availability' => $product->stock > 0
+                                    ? 'https://schema.org/InStock'
+                                    : 'https://schema.org/OutOfStock',
+                            ],
+                        ],
+                        [
+                            '@type' => 'BreadcrumbList',
+                            'itemListElement' => [
+                                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Products', 'item' => route('products.index')],
+                                ['@type' => 'ListItem', 'position' => 3, 'name' => $product->name, 'item' => $canonical],
+                            ],
+                        ],
+                    ],
+                ],
             ],
         ]);
     }

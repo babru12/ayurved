@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import Logo from '@/components/common/Logo';
 
 const groups = [
-    { title: 'Quick Links', links: [['Shop All', '/products'], ['Categories', '/categories'], ['About Us', '/about']] },
+    { title: 'Quick Links', links: [['Shop All', '/products'], ['Categories', '/categories'], ['Track Order', '/track-order'], ['About Us', '/about']] },
     { title: 'Customer Care', links: [['Contact Us', '/contact'], ['Shipping & Returns', '/shipping'], ['Privacy Policy', '/privacy'], ['Terms & Conditions', '/terms']] },
 ];
 
@@ -19,7 +19,7 @@ export default function Footer() {
                 ))}
                 <div><h2 className="mb-5 font-semibold">Get in Touch</h2><a className="text-sm text-white/60" href="mailto:agp@tijocity45.net">agp@tijocity45.net</a></div>
             </div>
-            <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-6 text-center text-xs text-white/50">© {new Date().getFullYear()} AyurVeda. All rights reserved.</div>
+            <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-6 text-center text-xs text-white/50">© {new Date().getFullYear()} tijocity45. All rights reserved.</div>
         </footer>
     );
 }

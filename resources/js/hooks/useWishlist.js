@@ -41,11 +41,10 @@ export default function useWishlist() {
     }, []);
 
     const updateItems = (updater) => {
-        setItems((current) => {
-            const next = typeof updater === 'function' ? updater(current) : updater;
-            writeStorage(next);
-            return next;
-        });
+        const current = readStorage();
+        const next = typeof updater === 'function' ? updater(current) : updater;
+        setItems(next);
+        writeStorage(next);
     };
 
     const toggle = (product) => updateItems((current) => (

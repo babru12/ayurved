@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import Breadcrumb from '@/components/common/Breadcrumb';
+import Seo from '@/components/common/Seo';
 import ProductCard from '@/components/frontend/ProductCard';
 import FrontendLayout from '@/layouts/frontend/FrontendLayout';
 import useCart from '@/hooks/useCart';
@@ -18,7 +19,11 @@ export default function CategoryProducts({ categories: categoryCards = [], produ
 
     return (
         <FrontendLayout>
-            <Head title="Categories" />
+            <Seo
+                title="Categories"
+                description="Explore Ayurvedic hair care, skin care, oral care, and herbal wellness collections by category at tijocity45."
+                canonical="/categories"
+            />
 
             <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
                 <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Categories' }]} />
@@ -54,11 +59,12 @@ export default function CategoryProducts({ categories: categoryCards = [], produ
                                 onClick={() => setSelectedCategory(active ? 'All' : category.name)}
                                 className={`group rounded-2xl border p-3 text-left transition ${active ? 'border-[#254C38] bg-white shadow-md shadow-[#243B2D]/5' : 'border-transparent hover:border-[#E8E5D9] hover:bg-white'}`}
                             >
-                                <div className="overflow-hidden rounded-xl bg-[#EAECDD]">
+                                <div className="overflow-hidden rounded-xl bg-[#EAECDD] p-2">
                                     <img
                                         src={category.image}
                                         alt={category.name}
-                                        className="h-36 w-full object-cover transition duration-700 group-hover:scale-105 md:h-52"
+                                        loading="lazy"
+                                        className="h-32 w-full object-contain transition duration-700 group-hover:scale-105 md:h-48"
                                     />
                                 </div>
                                 <h2 className="mt-4 font-lora text-lg font-medium text-[#254C38]">

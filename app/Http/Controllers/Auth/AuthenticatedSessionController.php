@@ -17,8 +17,10 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        GoogleAuthController::rememberIntendedFromReferer($request);
+
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
@@ -35,7 +37,11 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
         $cartService->addPendingItem($request, $request->user());
 
-        return redirect()->route('home');
+        $fallback = $request->user()?->isAdmin()
+            ? route('admin.dashboard')
+            : route('home');
+
+        return redirect()->intended($fallback);
     }
 
     /**
