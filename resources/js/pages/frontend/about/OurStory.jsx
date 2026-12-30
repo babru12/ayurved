@@ -22,7 +22,7 @@ const chapters = [
         title: 'Whole botanicals chosen for what is inside, not how they read on a brochure.',
         body: 'We start with familiar Ayurvedic herbs, roots, and minerals—amla, harad, baheda, red onion, bhringraj, neem, haldi, chandan, and multani mitti—selected for freshness and seasonal potency.',
         note: 'Origin: Khordha & Bhubaneswar, Odisha',
-        image: '/homepage/story_image.png',
+        image: '/homepage/story_image.webp',
         alt: 'Whole Ayurvedic herbs and roots arranged for formulation',
         fit: 'cover',
     },
@@ -295,7 +295,7 @@ export default function OurStory() {
                             >
                                 <div className="relative overflow-hidden rounded-[2rem] border border-[#E8E5D9] bg-[#EAECDD] shadow-xl shadow-[#243B2D]/[0.06]">
                                     <motion.img
-                                        src="/homepage/story_image.png"
+                                        src="/homepage/story_image.webp"
                                         alt="Traditional Ayurvedic herbs, roots, and botanical powders"
                                         style={prefersReducedMotion ? undefined : { y: heroImageY, scale: heroImageScale }}
                                         className="block aspect-[4/3] w-full object-cover will-change-transform sm:aspect-[5/4] lg:aspect-[4/4.2]"

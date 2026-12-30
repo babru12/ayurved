@@ -41,8 +41,17 @@ test('app name defaults to tijocity45 and public pages render full server-side S
             ->and($html)->toContain('property="og:title"')
             ->and($html)->toContain('property="og:description"')
             ->and($html)->toContain('property="og:image"')
-            ->and($html)->toContain('name="twitter:card"');
+            ->and($html)->toContain('property="og:image:alt"')
+            ->and($html)->toContain('name="twitter:card"')
+            ->and($html)->not->toContain('fonts.bunny.net');
     }
+
+    // Default OG image uses 1200x630 dimensions
+    expect($this->get('/')->getContent())
+        ->toContain('og-default.jpg')
+        ->toContain('property="og:image:width" content="1200"')
+        ->toContain('property="og:image:height" content="630"')
+        ->toContain('herobanner/haldi.webp');
 
     // Structured data on home and product detail
     expect($this->get('/')->getContent())->toContain('application/ld+json')->toContain('WebSite');

@@ -21,7 +21,7 @@ import { formatCurrency } from '@/utils/currency';
 
 const heroSlides = [
     {
-        image: '/herobanner/haldi.png',
+        image: '/herobanner/haldi.webp',
         alt: 'Haldi Chandan Soap crafted with turmeric and sandalwood',
         label: 'Haldi Chandan Soap',
         caption: 'Turmeric & sandalwood daily bathing bar',
@@ -35,7 +35,7 @@ const heroSlides = [
         href: '/products',
     },
     {
-        image: '/herobanner/amlazing.png',
+        image: '/herobanner/amlazing.webp',
         alt: 'Amla Zing Blast digestion powder with Triphala and herbs',
         label: 'Amla Zing Blast',
         caption: 'Triphala, amla, ginger & ajwain blend',
@@ -151,28 +151,27 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                     >
                         <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pb-10 pt-4 sm:gap-8 sm:px-5 sm:pb-14 sm:pt-8 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
                             {/* Photo Frame — FIRST on mobile for immediate visual impact, RIGHT on desktop */}
-                            <motion.div
-                                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                                className="relative min-w-0 lg:order-2 lg:col-span-7"
-                            >
+                            <div className="relative min-w-0 lg:order-2 lg:col-span-7">
                                 <div
                                     aria-hidden="true"
                                     className="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-[2.25rem] bg-[#E3E7D4] lg:block"
                                 />
                                 <div className="relative overflow-hidden rounded-3xl border border-[#E2E5D9] bg-[#EAECDD] shadow-lg shadow-[#243B2D]/[0.08] lg:rounded-[2rem]">
                                     <Link href={slide.href} className="relative block aspect-[4/3] w-full overflow-hidden sm:aspect-[16/11]">
-                                        <AnimatePresence mode="wait">
+                                        <AnimatePresence mode="wait" initial={false}>
                                             <motion.img
                                                 key={slide.label}
                                                 src={slide.image}
                                                 alt={slide.alt}
+                                                width="1200"
+                                                height="675"
                                                 loading={activeSlide === 0 ? 'eager' : 'lazy'}
-                                                initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
+                                                fetchPriority={activeSlide === 0 ? 'high' : 'auto'}
+                                                decoding={activeSlide === 0 ? 'sync' : 'async'}
+                                                initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.02 }}
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                                                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                                                 className="absolute inset-0 h-full w-full object-cover"
                                             />
                                         </AnimatePresence>
@@ -195,8 +194,12 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                                                         onClick={() => setActiveSlide(idx)}
                                                         aria-label={`Show slide ${idx + 1}: ${s.label}`}
                                                         aria-current={idx === activeSlide ? 'true' : undefined}
-                                                        className={`h-1.5 rounded-full transition-all ${idx === activeSlide ? 'w-5 bg-[#254C38]' : 'w-1.5 bg-[#C9CEC4] hover:bg-[#899286]'}`}
-                                                    />
+                                                        className={`relative h-1.5 overflow-hidden rounded-full bg-[#C9CEC4]/60 ${idx === activeSlide ? 'w-5' : 'w-2 hover:bg-[#899286]'}`}
+                                                    >
+                                                        <span
+                                                            className={`absolute inset-0 origin-left rounded-full bg-[#254C38] transition-transform duration-300 ${idx === activeSlide ? 'scale-x-100' : 'scale-x-0'}`}
+                                                        />
+                                                    </button>
                                                 ))}
                                             </div>
                                             <button
@@ -218,7 +221,7 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                                         </div>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
 
                             {/* Copy & CTAs — crisp dark-forest serif on warm alabaster */}
                             <motion.div
@@ -310,6 +313,8 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                                         <img
                                             src={category.image}
                                             alt={category.name}
+                                            width="768"
+                                            height="512"
                                             loading="lazy"
                                             className="h-36 w-full object-contain transition duration-500 group-hover:scale-105 sm:h-48"
                                         />
@@ -369,6 +374,8 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                                                     <img
                                                         src={product.image}
                                                         alt={product.name}
+                                                        width="600"
+                                                        height="600"
                                                         loading="lazy"
                                                         className="h-40 w-full object-contain transition duration-500 group-hover:scale-105 sm:h-56"
                                                     />
@@ -450,8 +457,10 @@ export default function Home({ categories = [], bestSellers: products = [] }) {
                         <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-[#254C38] p-6 text-white sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
                             <div className="overflow-hidden rounded-2xl bg-[#EAECDD] lg:col-span-6">
                                 <img
-                                    src="/homepage/story_image.png"
+                                    src="/homepage/story_image.webp"
                                     alt="Traditional Ayurvedic herbs arranged with ingredient labels"
+                                    width="900"
+                                    height="900"
                                     loading="lazy"
                                     className="block aspect-square w-full object-cover"
                                 />

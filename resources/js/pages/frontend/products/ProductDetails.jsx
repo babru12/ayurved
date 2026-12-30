@@ -30,7 +30,8 @@ export default function ProductDetails({ product }) {
                 title={product.name}
                 description={seoDescription}
                 canonical={`/products/${product.slug}`}
-                image={product.image || '/herobanner/banner.webp'}
+                image={product.image || '/og-default.jpg'}
+                imageAlt={`${product.name} — tijocity45`}
                 type="product"
                 jsonLd={{
                     '@context': 'https://schema.org',

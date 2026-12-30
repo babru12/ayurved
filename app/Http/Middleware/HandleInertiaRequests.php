@@ -36,6 +36,7 @@ class HandleInertiaRequests extends Middleware
             'app' => [
                 'name' => config('app.name', 'tijocity45'),
                 'url' => rtrim(url('/'), '/'),
+                'twitter_handle' => config('services.social.twitter_handle'),
             ],
             'auth' => [
                 'user' => $request->user(),

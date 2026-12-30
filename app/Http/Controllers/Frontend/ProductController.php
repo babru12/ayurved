@@ -86,6 +86,23 @@ class ProductController extends Controller
         $rawDescription = trim(strip_tags((string) ($product->description ?: $product->subtitle)));
         $seoDescription = mb_strimwidth($rawDescription ?: "Buy {$product->name} online at tijocity45.", 0, 158, '...');
         $seoImage = $this->imageUrl($product->image);
+        $seoImageMeta = [
+            'image' => $seoImage ? url($seoImage) : asset('og-default.jpg'),
+            'image_alt' => "{$product->name} — tijocity45",
+        ];
+        if ($seoImage && str_starts_with($seoImage, '/storage/')) {
+            $diskPath = public_path(ltrim($seoImage, '/'));
+            $info = is_file($diskPath) ? @getimagesize($diskPath) : false;
+            if (is_array($info)) {
+                $seoImageMeta['image_width'] = (int) $info[0];
+                $seoImageMeta['image_height'] = (int) $info[1];
+                $seoImageMeta['image_type'] = $info['mime'] ?? null;
+            }
+        } elseif (! $seoImage) {
+            $seoImageMeta['image_width'] = 1200;
+            $seoImageMeta['image_height'] = 630;
+            $seoImageMeta['image_type'] = 'image/jpeg';
+        }
 
         return Inertia::render('frontend/products/ProductDetails', [
             'product' => [
@@ -114,7 +131,7 @@ class ProductController extends Controller
                 'description' => $seoDescription,
                 'canonical' => $canonical,
                 'type' => 'product',
-                'image' => $seoImage ? url($seoImage) : asset('herobanner/banner.webp'),
+                ...$seoImageMeta,
                 'jsonLd' => [
                     '@context' => 'https://schema.org',
                     '@graph' => [

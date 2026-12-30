@@ -1,7 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 
 const DEFAULT_DESCRIPTION = 'Shop authentic Ayurvedic hair care, skin care, oral care, and herbal wellness essentials online at tijocity45.';
-const DEFAULT_IMAGE = '/herobanner/banner.webp';
+const DEFAULT_IMAGE = '/og-default.jpg';
 
 function absoluteUrl(pathOrUrl, baseUrl) {
     if (!pathOrUrl) {
@@ -19,7 +19,11 @@ export default function Seo({
     title,
     description = DEFAULT_DESCRIPTION,
     canonical,
-    image = DEFAULT_IMAGE,
+    image,
+    imageAlt,
+    imageWidth,
+    imageHeight,
+    imageType,
     type = 'website',
     robots = 'index,follow',
     jsonLd = null,
@@ -27,6 +31,8 @@ export default function Seo({
     const { props, url: pageUrl } = usePage();
     const siteName = props?.app?.name || import.meta.env.VITE_APP_NAME || 'tijocity45';
     const baseUrl = props?.app?.url || (typeof window !== 'undefined' ? window.location.origin : '');
+    const rawTwitter = String(props?.app?.twitter_handle || '').trim();
+    const twitterHandle = rawTwitter ? (rawTwitter.startsWith('@') ? rawTwitter : `@${rawTwitter}`) : '';
     const fullTitle = title && title.toLowerCase() !== siteName.toLowerCase()
         ? `${title} | ${siteName}`
         : siteName;
@@ -35,7 +41,12 @@ export default function Seo({
     const canonicalUrl = canonical
         ? absoluteUrl(canonical, baseUrl)
         : absoluteUrl(cleanPath, baseUrl);
+    const usingDefaultImage = !image || image === DEFAULT_IMAGE;
     const ogImage = absoluteUrl(image || DEFAULT_IMAGE, baseUrl);
+    const resolvedWidth = imageWidth ?? (usingDefaultImage ? 1200 : null);
+    const resolvedHeight = imageHeight ?? (usingDefaultImage ? 630 : null);
+    const resolvedType = imageType ?? (usingDefaultImage ? 'image/jpeg' : null);
+    const resolvedAlt = imageAlt || `${fullTitle} — Authentic Ayurvedic personal care and herbal wellness`;
 
     return (
         <Head title={title || siteName}>
@@ -50,11 +61,23 @@ export default function Seo({
             <meta property="og:description" content={description} head-key="og:description" />
             {canonicalUrl && <meta property="og:url" content={canonicalUrl} head-key="og:url" />}
             {ogImage && <meta property="og:image" content={ogImage} head-key="og:image" />}
+            {ogImage && resolvedWidth && resolvedHeight && (
+                <meta property="og:image:width" content={String(resolvedWidth)} head-key="og:image:width" />
+            )}
+            {ogImage && resolvedWidth && resolvedHeight && (
+                <meta property="og:image:height" content={String(resolvedHeight)} head-key="og:image:height" />
+            )}
+            {ogImage && resolvedType && (
+                <meta property="og:image:type" content={resolvedType} head-key="og:image:type" />
+            )}
+            {ogImage && <meta property="og:image:alt" content={resolvedAlt} head-key="og:image:alt" />}
 
             <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} head-key="twitter:card" />
+            {twitterHandle && <meta name="twitter:site" content={twitterHandle} head-key="twitter:site" />}
             <meta name="twitter:title" content={fullTitle} head-key="twitter:title" />
             <meta name="twitter:description" content={description} head-key="twitter:description" />
             {ogImage && <meta name="twitter:image" content={ogImage} head-key="twitter:image" />}
+            {ogImage && <meta name="twitter:image:alt" content={resolvedAlt} head-key="twitter:image:alt" />}
 
             {jsonLd && (
                 <script type="application/ld+json" head-key="json-ld">

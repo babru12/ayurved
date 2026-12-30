@@ -67,4 +67,8 @@ return [
         'order_expiry_minutes' => max(5, (int) env('RAZORPAY_ORDER_EXPIRY_MINUTES', 30)),
     ],
 
+    'social' => [
+        'twitter_handle' => env('SEO_TWITTER_HANDLE'),
+    ],
+
 ];
